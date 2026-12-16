@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, Circle } from "lucide-react";
+import { Check } from "lucide-react";
+import { clsx } from "clsx";
+import { focusRing } from "@/components/site/primitives";
 
 type Props = {
   courseSlug: string;
@@ -33,16 +35,25 @@ export function MarkCompleteButton({ courseSlug, lessonSlug, isCompleted }: Prop
 
   return (
     <button
+      type="button"
       onClick={toggle}
       disabled={loading}
-      className="flex items-center gap-2 rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-400 hover:border-emerald-500 hover:text-emerald-400 transition-colors disabled:opacity-50"
-    >
-      {completed ? (
-        <CheckCircle className="h-4 w-4 text-emerald-500" />
-      ) : (
-        <Circle className="h-4 w-4" />
+      aria-pressed={completed}
+      className={clsx(
+        "group inline-flex h-12 items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-[14px] font-medium transition-[background-color,opacity] duration-300 disabled:opacity-60",
+        completed ? "bg-accent text-accent-foreground" : "bg-background text-foreground hover:bg-foreground/10",
+        focusRing,
       )}
-      {completed ? "Completed" : "Mark complete"}
+    >
+      <span
+        className={clsx(
+          "grid size-9 place-items-center rounded-full transition-colors",
+          completed ? "bg-white/20" : "border-[1.5px] border-foreground/20 group-hover:border-foreground/50",
+        )}
+      >
+        {completed && <Check className="size-4" strokeWidth={2.6} />}
+      </span>
+      {completed ? "Урок пройдено" : "Позначити як пройдений"}
     </button>
   );
 }

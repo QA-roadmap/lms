@@ -1,11 +1,19 @@
 import Link from "next/link";
-import { BookOpen, Clock, Users, Star } from "lucide-react";
+import { clsx } from "clsx";
 import type { SanityCourse } from "@/types/sanity";
 import { courseLessonCount, getCourseDiscount } from "@/lib/courses";
-
-type Props = {
-  course: SanityCourse;
-};
+import {
+  ArrowIcon,
+  CheckIcon,
+  container,
+  focusRing,
+  ghostButton,
+  h1,
+  Pill,
+  Reveal,
+  SoftField,
+} from "@/components/site/primitives";
+import { Words } from "@/components/site/Words";
 
 function totalDurationMinutes(course: SanityCourse): number {
   let total = 0;
@@ -20,201 +28,143 @@ function totalDurationMinutes(course: SanityCourse): number {
   return total;
 }
 
-export function CourseHero({ course }: Props) {
+const PERKS = ["Довічний доступ і оновлення", "30 днів гарантії повернення", "Сертифікат після завершення"];
+
+/** Course hero on the template's rounded stage, with a floating price card */
+export function CourseHero({ course, hasPurchased = false }: { course: SanityCourse; hasPurchased?: boolean }) {
   const isAvailable = course.status === "available";
   const discount = getCourseDiscount(course);
+  const hasDiscount = isAvailable && discount && discount.discountPct > 0;
   const lessonCount = courseLessonCount(course);
   const durationMin = totalDurationMinutes(course);
   const durationHours = durationMin > 0 ? Math.round(durationMin / 60) : null;
 
+  const stats = [
+    { value: String(lessonCount), label: "уроків" },
+    { value: String(course.modules.length), label: "модулів" },
+    ...(durationHours ? [{ value: `${durationHours}+`, label: "годин відео" }] : []),
+    { value: "855+", label: "студентів" },
+    { value: "4,9", label: "рейтинг" },
+  ];
+
   return (
-    <section className="relative overflow-hidden bg-zinc-950 px-4 pb-20 pt-20">
-      {/* Background radial glows */}
-      <div className="pointer-events-none absolute inset-0">
-        <div
-          className="animate-glow-pulse absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 -translate-y-1/4 rounded-full"
-          style={{ background: "radial-gradient(ellipse, rgba(59,130,246,0.12) 0%, transparent 70%)" }}
-        />
-        <div
-          className="absolute right-0 top-1/2 h-[300px] w-[400px] -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(ellipse, rgba(139,92,246,0.06) 0%, transparent 70%)" }}
-        />
-      </div>
+    <>
+      <section
+        aria-labelledby="course-title"
+        className="relative isolate overflow-hidden rounded-b-[32px] bg-muted pb-14 sm:rounded-b-[44px] sm:pb-20"
+      >
+        <SoftField tone="hero" className="absolute inset-0 -z-20 opacity-80" />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-[linear-gradient(to_top,var(--muted),transparent)]" />
 
-      <div className="relative mx-auto max-w-5xl">
-        {/* Breadcrumb */}
-        <Link
-          href="/courses"
-          className="mb-8 inline-flex items-center gap-1.5 text-sm text-zinc-500 transition-colors hover:text-zinc-300"
-        >
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          Усі курси
-        </Link>
+        <div className={clsx(container, "grid gap-12 pt-[118px] lg:grid-cols-12 lg:gap-10 lg:pt-[140px]")}>
+          <div className="lg:col-span-7">
+            <Reveal y={0} x={-16} amount={0} className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/courses"
+                className={clsx(
+                  "inline-flex h-9 items-center gap-2 rounded-full bg-background/70 px-3.5 text-[13px] font-medium backdrop-blur-md transition-colors hover:bg-background",
+                  focusRing,
+                )}
+              >
+                <ArrowIcon direction="left" className="size-3.5" />
+                Усі курси
+              </Link>
+              <Pill>{isAvailable ? "Доступний зараз" : "Скоро відкриється"}</Pill>
+              {hasDiscount && <Pill tone="accent">−{discount.discountPct}%</Pill>}
+            </Reveal>
 
-        <div className="grid gap-12 lg:grid-cols-[1fr_360px] lg:items-start">
-          {/* Left: content */}
-          <div className="animate-fade-up">
-            {/* Badge */}
-            <div className="mb-5 flex flex-wrap items-center gap-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1.5">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
-                <span className="text-xs font-medium text-blue-400">
-                  {isAvailable ? "Доступний зараз" : "Скоро відкриється"}
-                </span>
-              </div>
-              {isAvailable && discount && discount.discountPct > 0 && (
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3.5 py-1.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-white">
-                    Знижка {discount.discountPct}%
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl sm:leading-tight">
-              {course.title}
-            </h1>
+            <Words as="h1" id="course-title" text={course.title} className={clsx(h1, "mt-8 max-w-[15ch] text-[clamp(44px,5.6vw,92px)]")} />
 
             {course.tagline && (
-              <p className="mt-4 text-xl text-zinc-400 leading-relaxed">{course.tagline}</p>
+              <Reveal delay={0.15} amount={0}>
+                <p className="mt-6 max-w-[34rem] text-[clamp(17px,1.4vw,20px)] leading-[1.45] text-foreground/80">{course.tagline}</p>
+              </Reveal>
             )}
-
             {course.description && (
-              <p className="mt-4 max-w-xl text-zinc-500 leading-relaxed">{course.description}</p>
+              <Reveal delay={0.22} amount={0}>
+                <p className="mt-4 max-w-[38rem] text-[15px] leading-relaxed text-muted-foreground">{course.description}</p>
+              </Reveal>
             )}
-
-            {/* Stats row */}
-            <div className="mt-8 flex flex-wrap gap-6">
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
-                <BookOpen className="h-4 w-4 text-blue-500" />
-                <span><strong className="text-white">{lessonCount}</strong> уроків</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
-                <svg className="h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <span><strong className="text-white">{course.modules.length}</strong> модулів</span>
-              </div>
-              {durationHours !== null && durationHours > 0 && (
-                <div className="flex items-center gap-2 text-sm text-zinc-400">
-                  <Clock className="h-4 w-4 text-blue-500" />
-                  <span><strong className="text-white">{durationHours}+</strong> годин відео</span>
-                </div>
-              )}
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
-                <Users className="h-4 w-4 text-blue-500" />
-                <span><strong className="text-white">855+</strong> студентів</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-zinc-400">
-                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                <span><strong className="text-white">4.9</strong> рейтинг</span>
-              </div>
-            </div>
-
-            {/* CTAs */}
-            <div className="mt-8 flex flex-wrap gap-3">
-              {isAvailable ? (
-                <>
-                  <a
-                    href="#pricing"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition-all hover:bg-blue-500 hover:shadow-blue-500/30"
-                  >
-                    {course.priceUSD !== undefined ? (
-                      <>
-                        Отримати доступ · ${course.priceUSD}
-                        {discount && discount.discountPct > 0 && (
-                          <span className="text-blue-200 line-through">${discount.originalPrice}</span>
-                        )}
-                      </>
-                    ) : (
-                      "Отримати доступ"
-                    )}
-                  </a>
-                  <a
-                    href="#curriculum"
-                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/60 px-6 py-3 text-sm font-semibold text-zinc-300 transition-all hover:border-zinc-600 hover:bg-zinc-800"
-                  >
-                    Переглянути програму
-                  </a>
-                </>
-              ) : (
-                <span className="inline-flex cursor-not-allowed rounded-xl border border-zinc-800 px-6 py-3 text-sm font-semibold text-zinc-600">
-                  Скоро з'явиться
-                </span>
-              )}
-            </div>
-
-            {/* Trust strip */}
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-zinc-600">
-              <span className="flex items-center gap-1.5">
-                <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Довічний доступ
-              </span>
-              <span className="flex items-center gap-1.5">
-                <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                30 днів гарантія повернення
-              </span>
-              <span className="flex items-center gap-1.5">
-                <svg className="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Сертифікат після завершення
-              </span>
-            </div>
-          </div>
-
-          {/* Right: floating card */}
-          <div className="animate-float hidden lg:block">
-            <div className="card-hover-glow relative overflow-hidden rounded-2xl border border-zinc-700/60 bg-zinc-900 p-6 shadow-2xl">
-              {/* Subtle inner glow top */}
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-px"
-                style={{ background: "linear-gradient(90deg, transparent, rgba(59,130,246,0.5), transparent)" }}
-              />
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600/20 text-blue-400">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">{course.title}</p>
-                  <p className="text-xs text-zinc-500">{course.modules.length} модулів · {lessonCount} уроків</p>
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                {course.modules.slice(0, 5).map((mod) => (
-                  <div key={mod._id} className="flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-zinc-950/50 px-3 py-2.5">
-                    <span className="shrink-0 text-[10px] font-bold tracking-widest text-blue-500">{mod.code}</span>
-                    <span className="text-xs text-zinc-400 truncate">{mod.title}</span>
-                    <span className="ml-auto shrink-0 text-[10px] text-zinc-600">{mod.lessons.length} ур.</span>
-                  </div>
-                ))}
-                {course.modules.length > 5 && (
-                  <p className="text-center text-xs text-zinc-600 pt-1">+ ще {course.modules.length - 5} модулів</p>
-                )}
-              </div>
-
-              {isAvailable && course.priceUSD !== undefined && (
+            <Reveal delay={0.3} amount={0} className="mt-8 flex flex-wrap items-center gap-2">
+              {hasPurchased ? (
+                <Link
+                  href={`/academy/${course.slug}`}
+                  className={clsx(
+                    "group inline-flex h-14 items-center gap-4 rounded-full bg-background p-1.5 pr-7 text-[15px] font-medium shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)]",
+                    focusRing,
+                  )}
+                >
+                  <span className="grid h-full w-[74px] place-items-center rounded-full bg-muted">
+                    <ArrowIcon />
+                  </span>
+                  Продовжити навчання
+                </Link>
+              ) : isAvailable ? (
                 <a
                   href="#pricing"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-center text-sm font-semibold text-white shadow-md shadow-blue-600/30 transition-colors hover:bg-blue-500"
-                >
-                  Отримати доступ · ${course.priceUSD}
-                  {discount && discount.discountPct > 0 && (
-                    <span className="text-blue-200 line-through">${discount.originalPrice}</span>
+                  className={clsx(
+                    "group inline-flex h-14 items-center gap-4 rounded-full bg-background p-1.5 pr-7 text-[15px] font-medium shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] transition-[scale] duration-300 active:scale-[0.97]",
+                    focusRing,
                   )}
+                >
+                  <span className="grid h-full w-[74px] place-items-center rounded-full bg-muted">
+                    <ArrowIcon direction="down" />
+                  </span>
+                  {typeof course.priceUSD === "number" ? `Отримати доступ · $${course.priceUSD}` : "Отримати доступ"}
                 </a>
-              )}
-            </div>
+              ) : null}
+              <a href="#curriculum" className={ghostButton}>
+                Переглянути програму
+              </a>
+            </Reveal>
           </div>
+
+          {/* Floating summary card — the template's hero side card */}
+          <Reveal x={24} y={0} blur={12} amount={0} delay={0.25} className="lg:col-span-4 lg:col-start-9 lg:self-end">
+            <div className="relative mx-auto max-w-[400px]">
+              <span aria-hidden className="absolute inset-x-[8%] -bottom-[14px] h-10 rounded-b-[24px] bg-[#101216] light:bg-[#e9ecee]" />
+              <div className="relative rounded-[30px] bg-[#171a1f] p-[5px] shadow-[0_24px_48px_-28px_rgb(0_0_0/0.9)] light:bg-white light:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.45)]">
+                <div className="relative overflow-hidden rounded-[25px] bg-ink p-6 text-white">
+                  <SoftField tone="dusk" dots className="absolute inset-0 opacity-90" />
+                  <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(7_9_13/0.9)_20%,rgb(7_9_13/0.3))]" />
+                  <div className="relative">
+                    <Pill tone="glass">{isAvailable ? "Один платіж" : "Незабаром"}</Pill>
+                    {isAvailable && typeof course.priceUSD === "number" ? (
+                      <p className="mt-10 flex items-baseline gap-3">
+                        <span className="text-[64px] leading-none font-medium tracking-[-0.05em]">${course.priceUSD}</span>
+                        {hasDiscount && <span className="text-[18px] text-white/50 line-through">${discount.originalPrice}</span>}
+                      </p>
+                    ) : (
+                      <p className="mt-10 text-[34px] leading-none font-medium tracking-[-0.04em]">Скоро старт</p>
+                    )}
+                    <ul className="mt-6 flex flex-col gap-2">
+                      {PERKS.map((p) => (
+                        <li key={p} className="flex gap-2.5 text-[14px] text-white/85">
+                          <CheckIcon />
+                          {p}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
+      </section>
+
+      <div className={clsx(container, "mt-3")}>
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.05} y={18}>
+              <div className="flex h-full flex-col justify-between gap-6 rounded-[28px] bg-muted p-6">
+                <dt className="order-2 text-[13.5px] text-muted-foreground">{s.label}</dt>
+                <dd className="text-[clamp(36px,3.6vw,54px)] leading-none font-medium tracking-[-0.05em]">{s.value}</dd>
+              </div>
+            </Reveal>
+          ))}
+        </dl>
       </div>
-    </section>
+    </>
   );
 }

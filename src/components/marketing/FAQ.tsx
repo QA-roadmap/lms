@@ -1,11 +1,10 @@
-"use client";
-
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
 import { clsx } from "clsx";
-import { faqSchema } from "@/lib/seo";
+import { faqSchema, type FAQItem } from "@/lib/seo";
+import { FaqAccordion } from "@/components/site/FaqAccordion";
+import { ArrowIcon, container, ease, focusRing, h2, lead, Reveal } from "@/components/site/primitives";
+import { Words } from "@/components/site/Words";
 
-const FAQS = [
+const FAQS: FAQItem[] = [
   {
     q: "Кому підійдуть ці курси?",
     a: "Тим, хто хоче увійти в IT через тестування з нуля, а також ручним тестувальникам, які хочуть прокачатись до автоматизації. Спеціальний досвід не потрібен — досить впевненого користування комп'ютером.",
@@ -36,50 +35,45 @@ const FAQS = [
   },
 ];
 
-export function FAQ() {
-  const [open, setOpen] = useState<number | null>(null);
-
+/** Template FAQ: heading + «still curious» card on the left, accordion on the right */
+export function FaqSection({ faqs, id = "faq" }: { faqs: FAQItem[]; id?: string }) {
   return (
-    <section id="faq" className="bg-zinc-950 px-4 py-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(FAQS)) }}
-      />
-
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-12 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Поширені запитання
-          </h2>
-        </div>
-
-        <dl className="space-y-3">
-          {FAQS.map((faq, i) => (
-            <div
-              key={i}
-              className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900"
-            >
-              <button
-                className="flex w-full items-center justify-between px-6 py-5 text-left"
-                onClick={() => setOpen(open === i ? null : i)}
-              >
-                <span className="text-sm font-medium text-white">{faq.q}</span>
-                <ChevronDown
-                  className={clsx(
-                    "h-4 w-4 shrink-0 text-zinc-500 transition-transform",
-                    open === i && "rotate-180"
-                  )}
-                />
-              </button>
-              {open === i && (
-                <p className="border-t border-zinc-800 px-6 py-4 text-sm leading-7 text-zinc-400">
-                  {faq.a}
-                </p>
-              )}
+    <section id={id} aria-labelledby={`${id}-title`} className="relative scroll-mt-24 py-24 sm:py-32">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema(faqs)) }} />
+      <div className={clsx(container, "grid gap-12 lg:grid-cols-12 lg:gap-10")}>
+        <div className="lg:col-span-5">
+          <Words id={`${id}-title`} text="Питання," muted="і відповіді" className={clsx(h2, "max-w-[12ch]")} />
+          <Reveal>
+            <p className={clsx(lead, "mt-6 max-w-[24rem]")}>Коротко про те, що зазвичай питають перед першим уроком.</p>
+          </Reveal>
+          <Reveal className="relative mt-10 max-w-[26rem]">
+            <div className="notch notch-br overflow-hidden rounded-[32px] bg-foreground p-7 text-background">
+              <p className="text-[20px] font-medium tracking-[-0.02em]">Ще є питання?</p>
+              <p className="mt-2 max-w-[min(17rem,calc(100%-56px))] text-[14.5px] leading-snug text-background/65">
+                Напиши нам — жива людина відповість протягом дня.
+              </p>
             </div>
-          ))}
-        </dl>
+            <a
+              href="mailto:support@qaroadmap.dev"
+              aria-label="Написати на support@qaroadmap.dev"
+              className={clsx(
+                "absolute right-0 bottom-0 grid size-[68px] place-items-center rounded-full bg-muted transition-[rotate,scale] duration-500 hover:-rotate-45 active:scale-95",
+                ease,
+                focusRing,
+              )}
+            >
+              <ArrowIcon direction="up-right" />
+            </a>
+          </Reveal>
+        </div>
+        <div className="lg:col-span-7">
+          <FaqAccordion items={faqs} />
+        </div>
       </div>
     </section>
   );
+}
+
+export function FAQ() {
+  return <FaqSection faqs={FAQS} />;
 }

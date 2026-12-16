@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
-import { CheckCircle, Circle, Lock, ChevronDown, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Check, Lock, ChevronDown, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { SanityModule } from "@/types/sanity";
+import { Wordmark } from "@/components/site/SiteHeader";
+import { ArrowIcon, focusRing } from "@/components/site/primitives";
+import { ProgressBar } from "@/components/academy/ui";
 
 type Props = {
   courseSlug: string;
@@ -25,118 +28,181 @@ export function Sidebar({ courseSlug, courseTitle, modules, completedSlugs, hasA
   });
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
+  const allLessons = modules.flatMap((m) => m.lessons ?? []);
+  const done = allLessons.filter((l) => completedSlugs.includes(l.slug)).length;
+  const pct = allLessons.length ? Math.round((done / allLessons.length) * 100) : 0;
+
   return (
     <>
-      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-800 bg-zinc-900 px-4 py-3 lg:hidden">
+      {/* Mobile bar */}
+      <div className="flex shrink-0 items-center gap-3 px-3 pt-3 lg:hidden">
         <button
+          type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Відкрити зміст курсу"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+          aria-expanded={mobileOpen}
+          className={clsx(
+            "grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background transition-transform active:scale-95",
+            focusRing,
+          )}
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="size-5" strokeWidth={1.8} />
         </button>
-        <span className="truncate text-sm font-semibold text-white">{courseTitle}</span>
+        <div className="min-w-0 flex-1 rounded-full bg-muted px-5 py-3">
+          <p className="truncate text-[14px] font-medium">{courseTitle}</p>
+        </div>
       </div>
 
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
         />
       )}
 
       <aside
         className={clsx(
-          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 -translate-x-full flex-col border-r border-zinc-800 bg-zinc-900 transition-transform duration-200 ease-out lg:static lg:z-auto lg:h-full lg:translate-x-0",
-          mobileOpen && "translate-x-0"
+          "fixed inset-y-2 left-2 z-50 flex w-[min(340px,calc(100vw-16px))] shrink-0 -translate-x-[110%] flex-col overflow-hidden rounded-[28px] bg-muted transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:z-auto lg:h-full lg:w-[320px] lg:translate-x-0",
+          mobileOpen && "translate-x-0",
         )}
       >
-        <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-          <div className="min-w-0">
-            <Link href={`/academy/${courseSlug}`} className="block truncate text-sm font-semibold text-white">
-              {courseTitle}
+        <div className="px-5 pt-5 pb-5">
+          <div className="flex items-center justify-between gap-3">
+            <Link href="/" className={clsx("rounded-full", focusRing)} aria-label="На головну">
+              <Wordmark className="text-[17px]" />
             </Link>
-            <Link
-              href="/academy"
-              className="mt-1 block text-xs text-zinc-500 hover:text-zinc-300"
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Закрити зміст курсу"
+              className={clsx(
+                "grid size-9 shrink-0 place-items-center rounded-full bg-background transition-colors hover:bg-foreground hover:text-background lg:hidden",
+                focusRing,
+              )}
             >
-              ← Усі курси
-            </Link>
+              <X className="size-4" />
+            </button>
           </div>
-          <button
-            onClick={() => setMobileOpen(false)}
-            aria-label="Закрити зміст курсу"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-white lg:hidden"
+
+          <Link
+            href="/academy"
+            className={clsx(
+              "mt-6 inline-flex items-center gap-2 rounded-full text-[13px] text-muted-foreground transition-colors hover:text-foreground",
+              focusRing,
+            )}
           >
-            <X className="h-4 w-4" />
-          </button>
+            <ArrowIcon direction="left" className="size-3" />
+            Усі курси
+          </Link>
+          <Link
+            href={`/academy/${courseSlug}`}
+            className={clsx("mt-2 block rounded-md text-[19px] leading-tight font-medium tracking-[-0.03em]", focusRing)}
+          >
+            {courseTitle}
+          </Link>
+          <div className="mt-4 flex items-center gap-3">
+            <ProgressBar value={pct} className="flex-1" />
+            <span className="text-[12px] text-muted-foreground tabular-nums">{pct}%</span>
+          </div>
         </div>
 
-        <nav className="flex-1 overflow-y-auto py-3">
-          {modules.map((mod) => (
-            <div key={mod._id}>
-              <button
-                onClick={() =>
-                  setOpenModule(openModule === mod._id ? null : mod._id)
-                }
-                className="flex w-full items-center justify-between px-5 py-2.5 text-left"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold tracking-widest text-blue-500">
+        <nav aria-label="Зміст курсу" className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
+          {modules.map((mod) => {
+            const isOpen = openModule === mod._id;
+            const lessons = mod.lessons ?? [];
+            const modDone = lessons.length > 0 && lessons.every((l) => completedSlugs.includes(l.slug));
+            return (
+              <div key={mod._id} className={clsx("rounded-[20px] transition-colors", isOpen && "bg-background/55")}>
+                <button
+                  type="button"
+                  onClick={() => setOpenModule(isOpen ? null : mod._id)}
+                  aria-expanded={isOpen}
+                  className={clsx(
+                    "flex w-full items-center gap-3 rounded-[20px] px-3 py-3 text-left transition-colors hover:bg-background/55",
+                    focusRing,
+                  )}
+                >
+                  <span
+                    className={clsx(
+                      "inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[11px] font-medium",
+                      modDone ? "bg-accent text-accent-foreground" : "bg-background text-foreground",
+                    )}
+                  >
                     {mod.code}
                   </span>
-                  <span className="text-sm font-medium text-zinc-300">
-                    {mod.title}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={clsx(
-                    "h-3.5 w-3.5 text-zinc-600 transition-transform",
-                    openModule === mod._id && "rotate-180"
-                  )}
-                />
-              </button>
+                  <span className="min-w-0 flex-1 text-[14px] leading-snug font-medium">{mod.title}</span>
+                  <ChevronDown
+                    className={clsx(
+                      "size-4 shrink-0 text-muted-foreground transition-transform duration-300",
+                      isOpen && "rotate-180",
+                    )}
+                  />
+                </button>
 
-              {openModule === mod._id && (
-                <ul className="pb-2">
-                  {(mod.lessons ?? []).map((lesson) => {
-                    const isCompleted = completedSlugs.includes(lesson.slug);
-                    const isActive = pathname.includes(lesson.slug);
-                    const isLocked = !lesson.isFree && !hasAccess;
+                {isOpen && (
+                  <ul className="space-y-0.5 px-1 pb-2">
+                    {lessons.map((lesson) => {
+                      const isCompleted = completedSlugs.includes(lesson.slug);
+                      const isActive = pathname.includes(lesson.slug);
+                      const isLocked = !lesson.isFree && !hasAccess;
 
-                    return (
-                      <li key={lesson.slug}>
-                        {isLocked ? (
-                          <span className="flex items-center gap-3 px-5 py-2 text-xs text-zinc-600">
-                            <Lock className="h-3.5 w-3.5 shrink-0" />
-                            {lesson.title}
-                          </span>
-                        ) : (
-                          <Link
-                            href={`/academy/${courseSlug}/${mod._id}/${lesson.slug}`}
-                            onClick={() => setMobileOpen(false)}
-                            className={clsx(
-                              "flex items-center gap-3 px-5 py-2 text-xs transition-colors",
-                              isActive
-                                ? "bg-blue-600/10 text-blue-400"
-                                : "text-zinc-400 hover:text-zinc-100"
-                            )}
-                          >
-                            {isCompleted ? (
-                              <CheckCircle className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                            ) : (
-                              <Circle className="h-3.5 w-3.5 shrink-0 text-zinc-700" />
-                            )}
-                            {lesson.title}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          ))}
+                      return (
+                        <li key={lesson.slug}>
+                          {isLocked ? (
+                            <span className="flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] text-muted-foreground/70">
+                              <span className="grid size-5 shrink-0 place-items-center">
+                                <Lock className="size-3.5" strokeWidth={1.8} />
+                              </span>
+                              {lesson.title}
+                            </span>
+                          ) : (
+                            <Link
+                              href={`/academy/${courseSlug}/${mod._id}/${lesson.slug}`}
+                              onClick={() => setMobileOpen(false)}
+                              aria-current={isActive ? "page" : undefined}
+                              className={clsx(
+                                "flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] leading-snug transition-colors",
+                                focusRing,
+                                isActive
+                                  ? "bg-foreground text-background"
+                                  : "text-foreground/80 hover:bg-background hover:text-foreground",
+                              )}
+                            >
+                              {isCompleted ? (
+                                <span
+                                  className={clsx(
+                                    "grid size-5 shrink-0 place-items-center rounded-full",
+                                    isActive ? "bg-background text-foreground" : "bg-accent text-accent-foreground",
+                                  )}
+                                >
+                                  <Check className="size-3" strokeWidth={3} />
+                                </span>
+                              ) : (
+                                <span
+                                  className={clsx(
+                                    "size-5 shrink-0 rounded-full border-[1.5px]",
+                                    isActive ? "border-background/50" : "border-foreground/20",
+                                  )}
+                                />
+                              )}
+                              {lesson.title}
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </nav>
       </aside>
     </>

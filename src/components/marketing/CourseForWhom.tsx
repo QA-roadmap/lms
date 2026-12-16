@@ -1,7 +1,7 @@
-import { CheckCircle } from "lucide-react";
+import { clsx } from "clsx";
+import { CheckIcon, Pill, Reveal, Section, SectionHead, SoftField, type Tone } from "@/components/site/primitives";
 
 type Persona = {
-  emoji: string;
   title: string;
   description: string;
   checks: string[];
@@ -9,7 +9,6 @@ type Persona = {
 
 const DEFAULT_PERSONAS: Persona[] = [
   {
-    emoji: "🚀",
     title: "Новачок без IT-досвіду",
     description: "Хочеш увійти в IT, але не знаєш з чого почати",
     checks: [
@@ -19,7 +18,6 @@ const DEFAULT_PERSONAS: Persona[] = [
     ],
   },
   {
-    emoji: "🔍",
     title: "Ручний тестувальник",
     description: "Вже тестуєш вручну, але хочеш систематизувати знання",
     checks: [
@@ -29,7 +27,6 @@ const DEFAULT_PERSONAS: Persona[] = [
     ],
   },
   {
-    emoji: "💼",
     title: "Фахівець іншої сфери",
     description: "Хочеш перейти в IT з іншої галузі",
     checks: [
@@ -39,7 +36,6 @@ const DEFAULT_PERSONAS: Persona[] = [
     ],
   },
   {
-    emoji: "🎓",
     title: "Студент або випускник",
     description: "Шукаєш перше стажування або роботу в IT",
     checks: [
@@ -50,50 +46,58 @@ const DEFAULT_PERSONAS: Persona[] = [
   },
 ];
 
-export function CourseForWhom({
-  personas = DEFAULT_PERSONAS,
-}: {
-  personas?: Persona[];
-}) {
-  return (
-    <section className="bg-zinc-950 px-4 py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-12 text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-500">
-            Для кого
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Цей курс підійде вам, якщо...
-          </h2>
-        </div>
+/* Card looks cycle like the template's feature row: ink, two colour fields, muted */
+const LOOKS: ("ink" | Tone | "muted")[] = ["ink", "dusk", "ember", "muted"];
 
-        <div className="stagger-children grid gap-5 sm:grid-cols-2">
-          {personas.map((p) => (
-            <div
-              key={p.title}
-              className="card-hover-glow animate-fade-up rounded-2xl border border-zinc-800 bg-zinc-900 p-6"
-            >
-              <div className="mb-4 flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-800 text-2xl">
-                  {p.emoji}
-                </div>
+export function CourseForWhom({ personas = DEFAULT_PERSONAS }: { personas?: Persona[] }) {
+  return (
+    <Section id="for-whom">
+      <SectionHead title="Цей курс для тебе," muted="якщо ти…" />
+      <ul className="mt-14 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:mt-20">
+        {personas.map((p, i) => {
+          const look = LOOKS[i % LOOKS.length];
+          const onDark = look !== "muted";
+          return (
+            <li key={p.title} className="h-full">
+              <Reveal
+                delay={(i % 2) * 0.08}
+                className={clsx(
+                  "relative isolate flex h-full min-h-[340px] flex-col justify-between gap-10 overflow-hidden rounded-[32px] p-7 sm:p-9",
+                  look === "ink" ? "bg-ink-2 text-white" : look === "muted" ? "bg-muted" : "bg-ink text-white",
+                )}
+              >
+                {look === "ink" && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 -z-10 [background-image:radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1.4px)] [mask-image:radial-gradient(120%_80%_at_80%_10%,black,transparent_70%)] [background-size:9px_9px] opacity-50"
+                  />
+                )}
+                {look !== "ink" && look !== "muted" && (
+                  <>
+                    <SoftField tone={look} className="absolute inset-0 -z-20" />
+                    <span className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(8_9_12/0.85),rgb(8_9_12/0.25))]" />
+                  </>
+                )}
                 <div>
-                  <h3 className="font-semibold text-white">{p.title}</h3>
-                  <p className="mt-0.5 text-sm text-zinc-500">{p.description}</p>
+                  <Pill tone={onDark ? "glass" : "soft"}>{String(i + 1).padStart(2, "0")}</Pill>
+                  <h3 className="mt-6 text-[clamp(26px,2.6vw,38px)] leading-[1.02] font-medium tracking-[-0.04em]">{p.title}</h3>
+                  <p className={clsx("mt-3 max-w-[30rem] text-[15px] leading-relaxed", onDark ? "text-white/70" : "text-muted-foreground")}>
+                    {p.description}
+                  </p>
                 </div>
-              </div>
-              <ul className="space-y-2">
-                {p.checks.map((c) => (
-                  <li key={c} className="flex items-start gap-2.5 text-sm text-zinc-400">
-                    <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+                <ul className="flex flex-col gap-2.5">
+                  {p.checks.map((c) => (
+                    <li key={c} className={clsx("flex gap-3 text-[15px]", onDark ? "text-white/90" : "text-foreground/85")}>
+                      <CheckIcon />
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }

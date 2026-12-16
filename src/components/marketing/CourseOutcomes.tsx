@@ -1,36 +1,24 @@
-import { CheckCircle } from "lucide-react";
+import { Reveal, Section, SectionHead } from "@/components/site/primitives";
 
-type Props = {
-  outcomes?: string[];
-};
-
-export function CourseOutcomes({ outcomes }: Props) {
+/** «Після курсу ти зможеш» — numbered soft tiles */
+export function CourseOutcomes({ outcomes }: { outcomes?: string[] }) {
   if (!outcomes || outcomes.length === 0) return null;
 
   return (
-    <section className="bg-zinc-900/40 px-4 py-20">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-12 text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-500">
-            Результат
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Після курсу ти зможеш
-          </h2>
-        </div>
-
-        <div className="stagger-children grid gap-4 sm:grid-cols-2">
-          {outcomes.map((outcome) => (
-            <div
-              key={outcome}
-              className="card-hover-glow animate-fade-up flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-5"
-            >
-              <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
-              <p className="text-zinc-300 leading-relaxed">{outcome}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+    <Section id="outcomes">
+      <SectionHead title="Після курсу" muted="ти зможеш" />
+      <ol className="mt-14 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:mt-20 lg:grid-cols-3">
+        {outcomes.map((outcome, i) => (
+          <li key={outcome} className="h-full">
+            <Reveal delay={(i % 3) * 0.06} className="flex h-full min-h-[200px] flex-col justify-between gap-8 rounded-[28px] bg-muted p-6 sm:p-7">
+              <span className="grid size-11 place-items-center rounded-full bg-background text-[13px] font-medium tabular-nums">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="text-[clamp(17px,1.4vw,20px)] leading-[1.35] font-medium tracking-[-0.02em]">{outcome}</p>
+            </Reveal>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, Zap, Shield, Clock } from "lucide-react";
+import { clsx } from "clsx";
 import type { SanityCourse } from "@/types/sanity";
 import { getCourseDiscount } from "@/lib/courses";
+import { ArrowIcon, CheckIcon, container, ease, focusRing, h2, lead, Reveal, SoftField } from "@/components/site/primitives";
+import { Words } from "@/components/site/Words";
 
 const FEATURES = [
   "Миттєвий доступ до всіх уроків — без очікування",
@@ -21,6 +23,7 @@ type Props = {
   hasPurchased?: boolean;
 };
 
+/** Template pricing row: soft side cards around a dark featured card */
 export function Pricing({ course, hasPurchased }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -49,135 +52,116 @@ export function Pricing({ course, hasPurchased }: Props) {
     }
   }
 
+  const half = Math.ceil(FEATURES.length / 2);
+
   return (
-    <section id="pricing" className="relative overflow-hidden bg-zinc-950 px-4 py-24">
-      {/* Background glow */}
-      <div className="pointer-events-none absolute inset-0">
-        <div
-          className="animate-glow-pulse absolute left-1/2 top-1/2 h-[600px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{ background: "radial-gradient(ellipse, rgba(59,130,246,0.08) 0%, transparent 70%)" }}
-        />
-      </div>
-
-      <div className="relative mx-auto max-w-xl">
-        {/* Section header */}
-        <div className="mb-10 text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-500">
-            Спеціальна пропозиція
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Один платіж —{" "}
-            <span className="text-blue-400">кар'єра назавжди</span>
-          </h2>
-          <p className="mt-4 text-zinc-400">
-            Навчись тестувати з AI зараз — поки це ще конкурентна перевага, а не вимога.
-          </p>
+    <section id="pricing" aria-labelledby="pricing-title" className="relative scroll-mt-24 py-24 sm:py-32">
+      <div className={container}>
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <Words id="pricing-title" text="Один платіж —" muted="кар'єра назавжди" className={clsx(h2, "max-w-[14ch]")} />
+            <Reveal>
+              <p className={clsx(lead, "mt-6 max-w-[26rem]")}>
+                Навчись тестувати з AI зараз — поки це ще конкурентна перевага, а не вимога.
+              </p>
+            </Reveal>
+          </div>
+          {discountPct > 0 && (
+            <Reveal>
+              <p className="flex rounded-full bg-muted p-1.5 text-[14px] font-medium">
+                <span className="rounded-full bg-background px-5 py-2.5 shadow-[0_6px_18px_-12px_rgb(0_0_0/0.35)]">−{discountPct}%</span>
+                <span className="px-5 py-2.5 text-muted-foreground">обмежена пропозиція</span>
+              </p>
+            </Reveal>
+          )}
         </div>
 
-        {/* Discount badge — above card, no clipping */}
-        <div className="mb-4 flex justify-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-5 py-1.5 text-xs font-bold uppercase tracking-wide text-white shadow-lg shadow-blue-600/40">
-            <Zap className="h-3 w-3" />
-            Знижка {discountPct}% — обмежена пропозиція
-          </span>
-        </div>
+        <div className="mt-14 grid gap-3 lg:mt-20 lg:grid-cols-3">
+          <Reveal className="h-full">
+            <div className="flex h-full flex-col rounded-[36px] bg-muted p-7 sm:p-9">
+              <p className="text-[20px] font-medium tracking-[-0.02em]">Що входить</p>
+              <p className="mt-1.5 text-[14.5px] text-muted-foreground">Усе, щоб пройти шлях від уроку до офера.</p>
+              <ul className="mt-10 flex flex-col gap-3">
+                {FEATURES.slice(0, half).map((f) => (
+                  <li key={f} className="flex gap-3 text-[15px] text-foreground/85">
+                    <CheckIcon />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
 
-        {/* Pricing card */}
-        <div className="animate-border-glow relative overflow-hidden rounded-2xl border border-blue-500/40 bg-zinc-900 shadow-2xl shadow-blue-600/10">
-          {/* Top shimmer line */}
-          <div
-            className="absolute inset-x-0 top-0 h-px"
-            style={{ background: "linear-gradient(90deg, transparent, rgba(59,130,246,0.8), transparent)" }}
-          />
-
-          <div className="p-8">
-            {/* Course title */}
-            <p className="text-sm font-medium text-zinc-400">{course.title}</p>
-
-            {/* Price block */}
-            <div className="mt-3 flex items-start gap-4">
-              <div>
-                <p className="text-sm text-zinc-500 line-through">${originalPrice}</p>
-                <div className="flex items-end gap-3">
-                  <span className="text-5xl font-bold tracking-tight text-white">${price}</span>
-                  <div className="mb-1 text-sm text-zinc-500">
-                    <p>одноразовий</p>
-                    <p>платіж</p>
-                  </div>
+          <Reveal delay={0.08} className="h-full">
+            <div className="group relative h-full">
+              <div className="relative isolate flex h-full flex-col overflow-hidden rounded-[36px] bg-ink p-7 text-white sm:p-9">
+                <SoftField tone="dusk" dots className="absolute inset-0 -z-20" />
+                <span className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(8_9_12/0.16),rgb(8_9_12/0.04)_30%,rgb(8_9_12/0.55)_64%,rgb(8_9_12/0.88))]" />
+                <p className="pr-32 text-[20px] font-medium tracking-[-0.02em]">{course.title}</p>
+                <p className="mt-1.5 text-[14.5px] text-white/75">Один платіж, без підписок.</p>
+                <p className="mt-12 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-[clamp(52px,5vw,68px)] leading-none font-medium tracking-[-0.05em] tabular-nums">${price}</span>
+                  {discountPct > 0 && <span className="text-[18px] text-white/50 line-through">${originalPrice}</span>}
+                  <span className="text-[14px] text-white/80">одноразово</span>
+                </p>
+                <p className="mt-3 text-[14px] text-white/70">≈ {uahPrice.toLocaleString("uk-UA")} грн за поточним курсом</p>
+                <ul className="mt-8 flex flex-col gap-2 text-[14px] text-white/85">
+                  <li className="flex gap-3">
+                    <CheckIcon />
+                    Оплата через monobank, SSL-шифрування
+                  </li>
+                  <li className="flex gap-3">
+                    <CheckIcon />
+                    Ціна дійсна до закриття набору першої групи
+                  </li>
+                </ul>
+                <div className="mt-auto pt-12">
+                  <button
+                    type="button"
+                    onClick={handleCheckout}
+                    disabled={loading || hasPurchased}
+                    className={clsx(
+                      "group/btn inline-flex h-14 w-full items-center gap-4 rounded-full bg-background p-1.5 pr-7 text-[15px] font-medium text-foreground shadow-[0_10px_30px_-18px_rgb(0_0_0/0.35)] transition-[scale,opacity] duration-300 active:scale-[0.97] disabled:cursor-default disabled:opacity-70",
+                      ease,
+                      focusRing,
+                    )}
+                  >
+                    <span className={clsx("grid h-full w-[74px] place-items-center rounded-full bg-muted transition-[width] duration-500 group-hover/btn:w-[86px]", ease)}>
+                      <ArrowIcon />
+                    </span>
+                    {hasPurchased ? "Доступ вже є" : loading ? "Перенаправлення…" : `Отримати доступ · $${price}`}
+                  </button>
                 </div>
               </div>
-              <span className="mt-6 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-sm font-bold text-emerald-400">
-                −{discountPct}%
-              </span>
+              {discountPct > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-[50px] items-center justify-center rounded-full bg-muted px-5 text-[13px] font-medium ring-[6px] ring-background">
+                  Знижка {discountPct}%
+                </span>
+              )}
             </div>
-            <p className="mt-1.5 text-sm text-zinc-500">
-              ≈ {uahPrice.toLocaleString("uk-UA")} грн за поточним курсом
-            </p>
+          </Reveal>
 
-            {/* Divider */}
-            <div className="my-6 border-t border-zinc-800" />
-
-            {/* Features */}
-            <ul className="space-y-3">
-              {FEATURES.map((f) => (
-                <li key={f} className="flex items-start gap-3 text-sm text-zinc-300">
-                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-                  {f}
-                </li>
-              ))}
-            </ul>
-
-            {/* CTA */}
-            <button
-              onClick={handleCheckout}
-              disabled={loading || hasPurchased}
-              className="group relative mt-8 w-full overflow-hidden rounded-xl bg-blue-600 py-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/30 transition-all hover:bg-blue-500 hover:shadow-blue-500/40 disabled:cursor-default disabled:opacity-60"
-            >
-              <span className="relative z-10">
-                {hasPurchased
-                  ? "Доступ вже є — відкрити курс"
-                  : loading
-                  ? "Перенаправлення…"
-                  : `Отримати доступ · $${price}`}
-              </span>
-            </button>
-
-            {/* Urgency note */}
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-amber-400/80">
-              <Clock className="h-3 w-3" />
-              Ціна дійсна до закриття набору першої групи
-            </p>
-
-            {/* Trust row */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-600">
-              <span className="flex items-center gap-1">
-                <Shield className="h-3.5 w-3.5" />
-                SSL-шифрування
-              </span>
-              <span>·</span>
-              <span>monobank</span>
-              <span>·</span>
-              <span>30 днів повернення</span>
+          <Reveal delay={0.16} className="h-full">
+            <div className="flex h-full flex-col rounded-[36px] bg-muted p-7 sm:p-9">
+              <p className="text-[20px] font-medium tracking-[-0.02em]">Без ризику</p>
+              <p className="mt-1.5 text-[14.5px] text-muted-foreground">Не підійшло — повернемо гроші.</p>
+              <p className="mt-12 flex items-baseline gap-2">
+                <span className="text-[clamp(52px,5vw,68px)] leading-none font-medium tracking-[-0.05em]">30</span>
+                <span className="text-[14px] text-muted-foreground">днів на повернення</span>
+              </p>
+              <ul className="mt-10 flex flex-col gap-3">
+                {FEATURES.slice(half).map((f) => (
+                  <li key={f} className="flex gap-3 text-[15px] text-foreground/85">
+                    <CheckIcon />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-auto pt-10 text-[14px] text-muted-foreground">
+                Вже навчається <span className="font-medium text-foreground">855+ студентів</span>
+              </p>
             </div>
-          </div>
-        </div>
-
-        {/* Social proof */}
-        <div className="mt-8 flex items-center justify-center gap-3">
-          <div className="flex -space-x-2">
-            {["ОТ", "АМ", "ЮК", "МІ", "КБ"].map((init, i) => (
-              <div
-                key={init}
-                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-zinc-950 text-[10px] font-bold text-white"
-                style={{ background: ["#2563eb", "#7c3aed", "#059669", "#d97706", "#e11d48"][i] }}
-              >
-                {init}
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-zinc-500">
-            Вже навчається <strong className="text-zinc-300">855+ студентів</strong>
-          </p>
+          </Reveal>
         </div>
       </div>
     </section>

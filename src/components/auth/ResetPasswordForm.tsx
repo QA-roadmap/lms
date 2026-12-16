@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { resetPassword } from "@/lib/auth-actions";
+import { errorCls, inputCls, primaryBtnCls, textLinkCls } from "@/components/auth/styles";
 
 type Props = {
   email: string;
@@ -23,12 +24,12 @@ export function ResetPasswordForm({ email, token }: Props) {
         minLength={8}
         placeholder="Новий пароль (мінімум 8 символів)"
         autoComplete="new-password"
-        className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+        className={inputCls}
       />
       {state && "error" in state && (
-        <p className="text-sm text-red-400">
+        <p className={errorCls}>
           {state.error}{" "}
-          <Link href="/forgot-password" className="underline hover:text-red-300">
+          <Link href="/forgot-password" className={textLinkCls}>
             Надіслати нове посилання
           </Link>
         </p>
@@ -36,7 +37,7 @@ export function ResetPasswordForm({ email, token }: Props) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-white py-3 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 disabled:opacity-60"
+        className={primaryBtnCls}
       >
         {isPending ? "Збереження..." : "Зберегти пароль"}
       </button>
