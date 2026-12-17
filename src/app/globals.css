@@ -873,7 +873,9 @@ html .site .prose-site table {
   border: 0;
   border-radius: 24px;
   background: var(--muted);
-  overflow: hidden;
+  /* x must stay scrollable: on phones wide tables are wider than the column */
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 html .site .prose-site th {
   background: transparent;
