@@ -271,6 +271,9 @@ export function ApiMotion({ className }: { className?: string }) {
 
 const STAGES = ["lint", "unit", "e2e", "report"];
 
+/** Grid cells reported as skipped: a real run rarely fills every cell */
+const SKIPPED = new Set([9, 22, 31, 43]);
+
 export function AutoMotion({ className }: { className?: string }) {
   const dur = 9;
   const y = 120;
@@ -315,9 +318,15 @@ export function AutoMotion({ className }: { className?: string }) {
           return (
             <g key={i}>
               <rect x={x} y={ty} width="15" height="15" rx="4" fill="currentColor" fillOpacity="0.07" />
-              <rect x={x} y={ty} width="15" height="15" rx="4" fill={OK} fillOpacity={i % 7 === 3 ? 0.6 : 1}>
-                {onAt(0.3 + o * 0.42, dur)}
-              </rect>
+              {SKIPPED.has(i) ? (
+                <rect x={x + 0.75} y={ty + 0.75} width="13.5" height="13.5" rx="3.5" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="2.5 2.5">
+                  {onAt(0.3 + o * 0.42, dur)}
+                </rect>
+              ) : (
+                <rect x={x} y={ty} width="15" height="15" rx="4" fill={BLUE} fillOpacity={i % 9 === 4 ? 0.55 : 0.9}>
+                  {onAt(0.3 + o * 0.42, dur)}
+                </rect>
+              )}
             </g>
           );
         })}
@@ -329,8 +338,8 @@ export function AutoMotion({ className }: { className?: string }) {
           </text>
           <text x="52" y="324" fill="currentColor">
             {onAt(0.76, dur, 0.97)}
-            <tspan fill={OK}>✓ 48 passed</tspan>
-            <tspan opacity="0.5"> · 0 failed · 12.4s</tspan>
+            <tspan fill={BLUE}>✓ {48 - SKIPPED.size} passed</tspan>
+            <tspan opacity="0.5"> · {SKIPPED.size} skipped · 0 failed · 12.4s</tspan>
           </text>
         </g>
       </Frame>
