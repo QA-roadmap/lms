@@ -65,7 +65,7 @@ export function Hero({ featured }: { featured?: SanityCourse }) {
               <Link
                 href="#about"
                 className={clsx(
-                  "inline-flex h-14 items-center rounded-full px-5 text-[15px] font-medium transition-colors duration-300 hover:bg-foreground/[0.06]",
+                  "inline-flex h-14 items-center rounded-full px-5 text-[15px] font-medium transition-colors duration-300 hover:bg-foreground/[0.06] max-sm:hidden",
                   focusRing,
                 )}
               >

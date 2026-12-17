@@ -270,6 +270,9 @@ export function FlowField({ className }: { className?: string }) {
     const canvas = ref.current;
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones/tablets: the pointer-driven sim adds little and costs battery —
+    // the CSS soft field underneath is the whole effect there
+    if (window.matchMedia("(max-width: 767px), (hover: none)").matches) return;
 
     const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false });
     if (!gl || !gl.getExtension("EXT_color_buffer_float")) return;

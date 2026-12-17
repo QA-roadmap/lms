@@ -73,7 +73,7 @@ export function CourseSectionNav({ sections }: { sections: SectionLink[] }) {
     >
       <ul
         ref={listRef}
-        className="flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-glass p-1.5 shadow-[0_12px_40px_-16px_rgb(0_0_0/0.6)] ring-1 ring-foreground/10 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex max-w-full gap-0.5 overflow-x-auto rounded-full bg-glass p-1.5 shadow-[0_12px_40px_-16px_rgb(0_0_0/0.6)] ring-1 ring-foreground/10 backdrop-blur-xl max-sm:bg-muted/95 max-sm:backdrop-blur-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {sections.map((s) => {
           const isActive = s.id === active;
