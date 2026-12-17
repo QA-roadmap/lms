@@ -230,7 +230,8 @@ export function SiteHeader({ isAuthenticated, overlay = false }: { isAuthenticat
 
 /** Glass theme switch pinned to the bottom-right corner, as in the template */
 export function FloatingThemeToggle() {
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, themeable } = useTheme();
+  if (!themeable) return null;
   return (
     <button
       type="button"

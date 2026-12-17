@@ -60,7 +60,7 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t=localStorage.getItem('theme');if(t==='light')document.documentElement.classList.add('light');})();`,
+            __html: `(function(){var t=localStorage.getItem('theme');if(t==='light'&&location.pathname.indexOf('/academy/')===0)document.documentElement.classList.add('light');})();`,
           }}
         />
         <noscript>
