@@ -26,7 +26,7 @@ export function SkillsMap() {
         </ul>
       </Reveal>
 
-      <div className="mt-20 flex flex-col gap-24 sm:mt-28 sm:gap-32">
+      <div className="mt-16 flex flex-col gap-16 sm:mt-28 sm:gap-32">
         {TIERS.map((tier, t) => (
           <section key={tier.title} aria-labelledby={`tier-${t}`}>
             <Reveal className="flex flex-wrap items-end justify-between gap-4">
@@ -40,7 +40,7 @@ export function SkillsMap() {
                 {tier.cards.length} {skillsWord(tier.cards.length)}
               </span>
             </Reveal>
-            <ul className="mt-8 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:mt-10 lg:grid-cols-4">
+            <ul className="mt-6 grid gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3 lg:mt-10 lg:grid-cols-4">
               {tier.cards.map((card, i) => (
                 <li key={card.title}>
                   <Reveal delay={(i % 4) * 0.05} y={20} className="h-full">

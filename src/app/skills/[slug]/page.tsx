@@ -75,6 +75,35 @@ export default async function SkillGuidePage({ params }: Props) {
 
         <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-10">
           <Reveal amount={0} delay={0.1} className="min-w-0 lg:col-span-8 xl:col-span-7">
+            {/* Below lg the side contents is hidden — offer it as a fold above the guide */}
+            {toc.length > 0 && (
+              <details className="group mb-10 rounded-[24px] bg-muted lg:hidden">
+                <summary
+                  className={clsx(
+                    "flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-medium [&::-webkit-details-marker]:hidden",
+                    focusRing,
+                  )}
+                >
+                  <span>
+                    Зміст <span className="ml-1 text-muted-foreground tabular-nums">{toc.length}</span>
+                  </span>
+                  <ArrowIcon direction="down" className="transition-transform duration-300 group-[[open]]:rotate-[270deg]" />
+                </summary>
+                <ol className="flex flex-col gap-0.5 px-2 pb-3">
+                  {toc.map((entry, i) => (
+                    <li key={entry.slug}>
+                      <a
+                        href={`#${entry.slug}`}
+                        className="flex gap-3 rounded-[16px] px-3 py-2 text-[14px] leading-snug text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        <span className="w-5 shrink-0 tabular-nums">{i + 1}</span>
+                        {entry.text}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <div className="article-body guide-body prose-site">
               <MDXRemote source={guide} options={mdxOptions} />
             </div>

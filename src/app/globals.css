@@ -311,6 +311,42 @@ html.light .soft-field[data-tone="hero"]::after {
   --nr: 42px;
 }
 
+/* phones: bite for a 44px button (format cards) */
+@media (max-width: 639px) {
+  .notch-sm {
+    --nx: calc(100% - 22px);
+    --ny: 22px;
+    --nr: 29px;
+  }
+  /* phones: no bite at all (blog rows, where the button is hidden) */
+  .notch-off-sm {
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+
+/* ─── Phones: keep the motion, drop the expensive parts ────────────────
+   Animated filter blur on large text and endlessly drifting 40–70px blurred
+   layers are what make low-end phones stutter; reveals stay fade + rise. */
+@media (max-width: 767px) {
+  .reveal,
+  .words .w,
+  .rise-letters span,
+  .drop-in {
+    filter: none;
+  }
+  .reveal {
+    transition-property: opacity, transform;
+  }
+  .words .w {
+    transition-property: opacity, transform;
+  }
+  .soft-field::before,
+  .soft-field::after {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -837,7 +873,9 @@ html .site .prose-site table {
   border: 0;
   border-radius: 24px;
   background: var(--muted);
-  overflow: hidden;
+  /* x must stay scrollable: on phones wide tables are wider than the column */
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 html .site .prose-site th {
   background: transparent;

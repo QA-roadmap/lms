@@ -47,7 +47,7 @@ export function CourseDeck({ items }: { items: DeckItem[] }) {
   return (
     <>
       <div
-        className="group/stage relative mx-auto -mt-[60px] w-[clamp(240px,25vw,390px)] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:-mt-[clamp(200px,28vw,440px)]"
+        className="group/stage relative mx-auto mt-14 w-[min(270px,72vw)] cursor-grab sm:w-[clamp(240px,25vw,390px)] touch-pan-y select-none active:cursor-grabbing sm:-mt-[clamp(200px,28vw,440px)]"
         onPointerDown={onDown}
         onPointerUp={onUp}
         onClickCapture={(e) => {
@@ -169,11 +169,28 @@ const BLUR = [26, 12, 0];
 export function ProcessSteps() {
   const reduced = useReducedMotionPref();
   const ref = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (reduced) return;
+    // Below lg the section is a plain stacked block (no sticky scroll): every
+    // step is shown, and the picture resolves to the final state once in view.
+    if (!window.matchMedia("(min-width: 1024px)").matches) {
+      const el = stage.current;
+      if (!el) return;
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          setActive(STEPS.length - 1);
+          io.disconnect();
+        },
+        { threshold: 0.45 },
+      );
+      io.observe(el);
+      return () => io.disconnect();
+    }
     const onScroll = () => {
       const el = ref.current;
       if (!el) return;
@@ -196,8 +213,8 @@ export function ProcessSteps() {
   const local = reduced ? 1 : Math.min(1, Math.max(0, progress * STEPS.length - active));
 
   return (
-    <section ref={ref} id="how" aria-labelledby="process-title" className="relative motion-safe:h-[320svh]">
-      <div className="top-0 flex min-h-svh items-start pt-[100px] pb-10 motion-safe:sticky motion-safe:h-svh lg:items-center lg:py-0">
+    <section ref={ref} id="how" aria-labelledby="process-title" className="relative scroll-mt-16 lg:motion-safe:h-[320svh]">
+      <div className="top-0 flex lg:min-h-svh lg:items-center lg:py-0 lg:motion-safe:sticky lg:motion-safe:h-svh">
         <div className="mx-auto grid w-full max-w-[1440px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
           <div className="lg:col-span-5">
             <h2
@@ -206,7 +223,7 @@ export function ProcessSteps() {
             >
               Від уроку до офера<span className="text-muted-foreground"> за три кроки</span>
             </h2>
-            <ol className="mt-6 flex flex-col gap-1 lg:mt-14">
+            <ol className="mt-8 flex flex-col gap-2 lg:mt-14 lg:gap-1">
               {STEPS.map((s, i) => {
                 const on = i === active;
                 return (
@@ -214,16 +231,19 @@ export function ProcessSteps() {
                     key={s.title}
                     aria-current={on ? "step" : undefined}
                     className={clsx(
-                      "rounded-[24px] px-5 py-4 transition-[filter,opacity,background-color] duration-700 sm:px-6 sm:py-5",
+                      "rounded-[24px] px-5 py-4 transition-[filter,opacity,background-color] duration-700 max-lg:bg-muted sm:px-6 sm:py-5",
                       ease,
-                      on ? "bg-muted" : "opacity-60 blur-[1.2px]",
+                      on ? "bg-muted" : "lg:opacity-60 lg:blur-[1.2px]",
                     )}
                     onClick={() => reduced && setActive(i)}
                   >
-                    <p className="text-[20px] font-medium tracking-[-0.03em] sm:text-[24px]">{s.title}</p>
+                    <p className="flex items-baseline gap-3 text-[20px] font-medium tracking-[-0.03em] sm:text-[24px]">
+                      <span className="text-[13px] font-medium text-muted-foreground tabular-nums lg:hidden">0{i + 1}</span>
+                      {s.title}
+                    </p>
                     <p
                       className={clsx(
-                        "grid transition-[grid-template-rows,opacity] duration-700",
+                        "grid transition-[grid-template-rows,opacity] duration-700 max-lg:grid-rows-[1fr] max-lg:opacity-100",
                         ease,
                         on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
                       )}
@@ -238,8 +258,8 @@ export function ProcessSteps() {
             </ol>
           </div>
 
-          <div className="relative lg:col-span-7">
-            <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[34px] bg-ink max-lg:aspect-auto max-lg:h-[46svh] max-lg:max-h-[46svh]">
+          <div ref={stage} className="relative lg:col-span-7">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-ink sm:aspect-[5/4] sm:rounded-[34px]">
               <div
                 className={clsx("absolute inset-0 transition-[filter,transform] duration-1000", ease)}
                 style={{
@@ -265,7 +285,7 @@ export function ProcessSteps() {
 
               <div
                 className={clsx(
-                  "absolute top-4 left-4 w-[min(240px,60%)] rounded-[18px] bg-black/35 p-4 text-white backdrop-blur-xl transition-[opacity,translate,filter] duration-700",
+                  "absolute top-4 left-4 w-[min(240px,60%)] rounded-[18px] max-sm:right-4 max-sm:w-auto bg-black/35 p-4 text-white backdrop-blur-xl transition-[opacity,translate,filter] duration-700",
                   ease,
                   active >= 1 ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0 blur-sm",
                 )}
@@ -292,7 +312,7 @@ export function ProcessSteps() {
 
               <div
                 className={clsx(
-                  "absolute top-4 right-4 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium text-[#0d0e12] transition-[opacity,translate,filter] duration-700",
+                  "absolute top-4 right-4 flex items-center gap-2 rounded-full max-sm:top-[172px] max-sm:right-auto max-sm:left-4 bg-white px-3.5 py-2 text-[13px] font-medium text-[#0d0e12] transition-[opacity,translate,filter] duration-700",
                   ease,
                   active === 2 ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0 blur-sm",
                 )}
@@ -301,14 +321,14 @@ export function ProcessSteps() {
                 Сертифікат готовий
               </div>
 
-              <div className="absolute bottom-4 left-4 max-w-[calc(100%-212px)] rounded-[18px] bg-black/35 px-4 py-3 text-[14px] text-white backdrop-blur-xl max-sm:right-4 max-sm:bottom-[74px] max-sm:max-w-none">
+              <div className="absolute bottom-4 left-4 max-w-[calc(100%-212px)] rounded-[18px] bg-black/35 px-4 py-3 text-[14px] text-white backdrop-blur-xl max-lg:right-4 max-lg:max-w-none">
                 <span key={active} className="animate-[menu-item-in_0.7s_cubic-bezier(0.22,1,0.36,1)_both] text-white/90">
                   {STEPS[active].caption}
                 </span>
                 <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-px translate-y-[0.15em] animate-pulse bg-white" />
               </div>
             </div>
-            <div className="absolute right-0 bottom-0 flex h-[54px] w-[168px] items-center gap-3 rounded-full bg-muted px-5">
+            <div className="absolute right-0 bottom-0 hidden h-[54px] w-[168px] items-center gap-3 rounded-full bg-muted px-5 lg:flex">
               <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
                 {active + 1} з {STEPS.length}
               </span>
@@ -383,7 +403,7 @@ export function ToolsRail() {
               Від першого чек-листа до фреймворку автотестів — усе на практиці, на реальних задачах.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="hidden gap-2 sm:flex">
             <button type="button" aria-label="Попередній інструмент" onClick={() => scroll(-1)} disabled={pos.atStart} className={arrow}>
               <ArrowIcon direction="left" />
             </button>
@@ -400,7 +420,7 @@ export function ToolsRail() {
           tabIndex={0}
           onScroll={measure}
           className={clsx(
-            "-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden",
+            "-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden",
             focusRing,
           )}
         >

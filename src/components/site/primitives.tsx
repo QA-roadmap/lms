@@ -254,12 +254,12 @@ export function StatCard({
   return (
     <div
       className={clsx(
-        "grid h-[176px] w-full grid-cols-[minmax(80px,auto)_1fr] gap-5 rounded-[28px] bg-muted p-6 sm:w-[400px]",
+        "grid w-full grid-cols-[minmax(80px,auto)_1fr] gap-5 rounded-[28px] bg-muted p-6 sm:h-[176px] sm:w-[400px]",
         className,
       )}
     >
       <p className="text-[46px] leading-none font-medium tracking-[-0.05em]">{value}</p>
-      <div className="flex flex-col justify-between">
+      <div className="flex flex-col justify-between gap-2">
         <p className="text-[17px] leading-snug font-medium tracking-[-0.02em]">{title}</p>
         {body && <p className="text-[14px] leading-snug text-muted-foreground">{body}</p>}
       </div>

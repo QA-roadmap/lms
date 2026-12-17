@@ -63,7 +63,7 @@ export function Sidebar({ courseSlug, courseTitle, modules, completedSlugs, hasA
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
         />
       )}
 
@@ -156,7 +156,7 @@ export function Sidebar({ courseSlug, courseTitle, modules, completedSlugs, hasA
                       return (
                         <li key={lesson.slug}>
                           {isLocked ? (
-                            <span className="flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] text-muted-foreground/70">
+                            <span className="flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] text-muted-foreground/70 max-lg:py-2.5 max-lg:text-[14px]">
                               <span className="grid size-5 shrink-0 place-items-center">
                                 <Lock className="size-3.5" strokeWidth={1.8} />
                               </span>
@@ -168,7 +168,7 @@ export function Sidebar({ courseSlug, courseTitle, modules, completedSlugs, hasA
                               onClick={() => setMobileOpen(false)}
                               aria-current={isActive ? "page" : undefined}
                               className={clsx(
-                                "flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] leading-snug transition-colors",
+                                "flex items-center gap-3 rounded-[14px] px-3 py-2 text-[13px] leading-snug transition-colors max-lg:py-2.5 max-lg:text-[14px]",
                                 focusRing,
                                 isActive
                                   ? "bg-foreground text-background"

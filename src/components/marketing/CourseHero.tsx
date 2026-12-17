@@ -37,7 +37,7 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
     <>
       <section
         aria-labelledby="course-title"
-        className="relative isolate overflow-hidden rounded-b-[32px] bg-muted pb-14 sm:rounded-b-[44px] sm:pb-20"
+        className="relative isolate overflow-hidden rounded-b-[32px] bg-muted pb-10 sm:rounded-b-[44px] sm:pb-20"
       >
         <SoftField tone="hero" className="absolute inset-0 -z-20 opacity-80" />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-[linear-gradient(to_top,var(--muted),transparent)]" />
@@ -59,7 +59,7 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
               {hasDiscount && <Pill tone="accent">−{discount.discountPct}%</Pill>}
             </Reveal>
 
-            <Words as="h1" id="course-title" text={course.title} className={clsx(h1, "mt-8 max-w-[15ch] text-[clamp(44px,5.6vw,92px)]")} />
+            <Words as="h1" id="course-title" text={course.title} className={clsx(h1, "mt-6 max-w-[15ch] sm:mt-8 text-[clamp(44px,5.6vw,92px)]")} />
 
             {course.tagline && (
               <Reveal delay={0.15} amount={0}>
@@ -68,7 +68,7 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
             )}
             {course.description && (
               <Reveal delay={0.22} amount={0}>
-                <p className="mt-4 max-w-[38rem] text-[15px] leading-relaxed text-muted-foreground">{course.description}</p>
+                <p className="mt-4 max-w-[38rem] text-[14.5px] leading-relaxed text-muted-foreground sm:text-[15px]">{course.description}</p>
               </Reveal>
             )}
             <Reveal delay={0.3} amount={0} className="mt-8 flex flex-wrap items-center gap-2">
@@ -99,14 +99,14 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
                   {typeof course.priceUSD === "number" ? `Отримати доступ · $${course.priceUSD}` : "Отримати доступ"}
                 </a>
               ) : null}
-              <a href="#curriculum" className={ghostButton}>
+              <a href="#curriculum" className={clsx(ghostButton, "max-sm:hidden")}>
                 Переглянути програму
               </a>
             </Reveal>
           </div>
 
           {/* Floating summary card — the template's hero side card */}
-          <Reveal x={24} y={0} blur={12} amount={0} delay={0.25} className="lg:col-span-4 lg:col-start-9 lg:self-end">
+          <Reveal x={24} y={0} blur={12} amount={0} delay={0.25} className="max-sm:hidden lg:col-span-4 lg:col-start-9 lg:self-end">
             <div className="relative mx-auto max-w-[400px]">
               <span aria-hidden className="absolute inset-x-[8%] -bottom-[14px] h-10 rounded-b-[24px] bg-[#101216] light:bg-[#e9ecee]" />
               <div className="relative rounded-[30px] bg-[#171a1f] p-[5px] shadow-[0_24px_48px_-28px_rgb(0_0_0/0.9)] light:bg-white light:shadow-[0_24px_48px_-28px_rgb(0_0_0/0.45)]">
@@ -140,12 +140,12 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
       </section>
 
       <div className={clsx(container, "mt-3")}>
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5">
+        <dl className={clsx("grid gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5", stats.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.05} y={18}>
-              <div className="flex h-full flex-col justify-between gap-6 rounded-[28px] bg-muted p-6">
+              <div className="flex h-full flex-col justify-between gap-3 rounded-[22px] bg-muted p-4 sm:gap-6 sm:rounded-[28px] sm:p-6">
                 <dt className="order-2 text-[13.5px] text-muted-foreground">{s.label}</dt>
-                <dd className="text-[clamp(36px,3.6vw,54px)] leading-none font-medium tracking-[-0.05em]">{s.value}</dd>
+                <dd className="text-[clamp(30px,3.6vw,54px)] leading-none font-medium tracking-[-0.05em]">{s.value}</dd>
               </div>
             </Reveal>
           ))}

@@ -6,7 +6,7 @@ const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 
 /** Soft pill input on the muted surface */
 export const inputCls = clsx(
-  "h-14 w-full rounded-full bg-muted px-5 text-[15px] text-foreground placeholder:text-muted-foreground transition-colors duration-300 hover:bg-muted/80 focus:outline-2 focus:outline-offset-2 focus:outline-ring",
+  "h-14 w-full rounded-full bg-muted px-5 text-[16px] text-foreground sm:text-[15px] placeholder:text-muted-foreground transition-colors duration-300 hover:bg-muted/80 focus:outline-2 focus:outline-offset-2 focus:outline-ring",
 );
 
 /** Primary action: solid pill */

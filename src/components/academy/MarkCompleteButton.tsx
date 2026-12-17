@@ -40,7 +40,7 @@ export function MarkCompleteButton({ courseSlug, lessonSlug, isCompleted }: Prop
       disabled={loading}
       aria-pressed={completed}
       className={clsx(
-        "group inline-flex h-12 items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-[14px] font-medium transition-[background-color,opacity] duration-300 disabled:opacity-60",
+        "group inline-flex h-12 max-sm:w-full items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-[14px] font-medium transition-[background-color,opacity] duration-300 disabled:opacity-60",
         completed ? "bg-accent text-accent-foreground" : "bg-background text-foreground hover:bg-foreground/10",
         focusRing,
       )}

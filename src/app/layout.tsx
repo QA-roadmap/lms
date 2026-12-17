@@ -5,6 +5,7 @@ import { VisualEditing } from "next-sanity/visual-editing";
 import { draftMode } from "next/headers";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
@@ -69,6 +70,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider>{children}</ThemeProvider>
+        <SmoothScroll />
         {isDraftMode && <VisualEditing />}
       </body>
       {GTM_ID && <GoogleTagManager gtmId={GTM_ID} />}

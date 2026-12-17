@@ -75,7 +75,7 @@ export default async function CourseDashboardPage({ params }: Props) {
               Усі курси
             </Link>
 
-            <div className="mt-[clamp(64px,9vw,140px)] flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+            <div className="mt-12 flex flex-col gap-8 sm:mt-[clamp(64px,9vw,140px)] sm:gap-10 lg:flex-row lg:items-end lg:justify-between">
               <Words
                 as="h1"
                 text={course.title}
@@ -83,7 +83,7 @@ export default async function CourseDashboardPage({ params }: Props) {
               />
               <Reveal delay={0.15} className="w-full max-w-[22rem] shrink-0">
                 <div className="flex items-end justify-between gap-4">
-                  <span className="text-[64px] leading-none font-medium tracking-[-0.05em]">{progressPct}%</span>
+                  <span className="text-[52px] leading-none sm:text-[64px] font-medium tracking-[-0.05em]">{progressPct}%</span>
                   <span className="pb-1.5 text-right text-[14px] text-white/70">
                     {completedCount} з {totalLessons}
                     <br />
@@ -110,10 +110,10 @@ export default async function CourseDashboardPage({ params }: Props) {
           </div>
         </section>
 
-        <section className={clsx(container, "pt-16 pb-8 sm:pt-24")}>
+        <section className={clsx(container, "pt-12 pb-8 sm:pt-24")}>
           {!hasAccess && (
             <Reveal>
-              <div className="mb-10 flex flex-col gap-5 rounded-[28px] bg-muted p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div className="mb-10 flex flex-col gap-5 rounded-[28px] bg-muted p-5 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                 <div className="flex items-center gap-4">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-background">
                     <Lock className="size-5" strokeWidth={1.6} />

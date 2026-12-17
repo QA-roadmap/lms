@@ -24,6 +24,7 @@ import { CourseDeck, RouteLine, type DeckItem } from "@/components/marketing/Hom
 import { courseLessonCount } from "@/lib/courses";
 import type { SanityCourse } from "@/types/sanity";
 import { FlowField } from "@/components/site/FlowField";
+import { FluidArt } from "@/components/site/FluidArt";
 import { ApiMotion, AutoMotion, ManualMotion } from "@/components/marketing/TrackMotion";
 
 /** "N модулів · M уроків", or empty for courses whose curriculum isn't published yet */
@@ -46,11 +47,12 @@ export function pickFeatured(courses: SanityCourse[]) {
 /** Tiny blurred capsule set inline with display text */
 /* ---------- Про платформу: statement + four format cards ---------- */
 
-const FORMAT: { tag: string; title: string; body: string; look: "ink" | Tone | "muted" }[] = [
-  { tag: "Безкоштовно", title: "Перші уроки без реєстрації", body: "Спробуй формат подачі, перш ніж щось купувати.", look: "ink" },
-  { tag: "Практика", title: "Завдання в кожному модулі", body: "Чек-листи, тест-кейси, запити в Postman і автотести.", look: "dusk" },
-  { tag: "Назавжди", title: "Купуєш курс один раз", body: "Доступ і всі майбутні оновлення — без підписок.", look: "ember" },
-  { tag: "Сертифікат", title: "Посилання для LinkedIn", body: "Після фінального проєкту — сертифікат для резюме.", look: "muted" },
+/* tone: CSS fallback field; hue/seed: the FluidArt slice drawn over it */
+const FORMAT: { tag: string; title: string; body: string; tone: Tone; hue: number; seed: number }[] = [
+  { tag: "Безкоштовно", title: "Перші уроки без реєстрації", body: "Спробуй формат подачі, перш ніж щось купувати.", tone: "dusk", hue: 0.5, seed: 1 },
+  { tag: "Практика", title: "Завдання в кожному модулі", body: "Чек-листи, тест-кейси, запити в Postman і автотести.", tone: "dusk", hue: 0.27, seed: 2 },
+  { tag: "Назавжди", title: "Купуєш курс один раз", body: "Доступ і всі майбутні оновлення — без підписок.", tone: "ember", hue: 0.02, seed: 3 },
+  { tag: "Сертифікат", title: "Посилання для LinkedIn", body: "Після фінального проєкту — сертифікат для резюме.", tone: "fog", hue: 0.75, seed: 4 },
 ];
 
 export function HomeAbout() {
@@ -78,47 +80,26 @@ export function HomeAbout() {
         <RouteLine />
 
         <div className="mt-20 grid grid-cols-2 gap-2 sm:mt-28 sm:gap-3 lg:grid-cols-4">
-          {FORMAT.map((f, i) => {
-            const onDark = f.look !== "muted";
-            return (
+          {FORMAT.map((f, i) => (
               <Reveal key={f.tag} delay={i * 0.08} y={40} className={clsx(i % 2 === 1 && "sm:mt-[34%]")}>
-                <article className="group relative aspect-[3/4] sm:aspect-[4/5]">
-                  <div
-                    className={clsx(
-                      "notch absolute inset-0 overflow-hidden rounded-[28px]",
-                      f.look === "ink" ? "bg-ink-2" : f.look === "muted" ? "bg-muted" : "bg-ink",
-                    )}
-                  >
-                    {f.look === "ink" && (
-                      <span
-                        aria-hidden
-                        className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1.4px)] [mask-image:radial-gradient(120%_80%_at_80%_10%,black,transparent_70%)] [background-size:9px_9px] opacity-50"
-                      />
-                    )}
-                    {f.look !== "ink" && f.look !== "muted" && (
-                      <>
-                        <SoftField tone={f.look} className={clsx("absolute inset-0 scale-110 transition-transform duration-[1.4s] group-hover:scale-100", ease)} />
-                        <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(8_9_12/0.82),rgb(8_9_12/0.1)_60%)]" />
-                      </>
-                    )}
-                    <Pill tone={onDark ? "glass" : "soft"} className="absolute top-4 left-4 sm:top-5 sm:left-5">
+                <article className="group relative aspect-[4/5]">
+                  <div className="notch absolute inset-0 overflow-hidden notch-sm rounded-[24px] bg-ink sm:rounded-[28px]">
+                    <span
+                      aria-hidden
+                      className={clsx("absolute inset-0 scale-110 transition-transform duration-[1.4s] group-hover:scale-100", ease)}
+                    >
+                      <SoftField tone={f.tone} className="absolute inset-0 opacity-60" />
+                      <FluidArt hue={f.hue} seed={f.seed} className="absolute inset-0" />
+                    </span>
+                    <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(8_9_12/0.85),rgb(8_9_12/0.15)_62%)]" />
+                    <Pill tone="glass" className="absolute top-3 left-3 max-sm:px-2.5 max-sm:text-[11px] sm:top-5 sm:left-5">
                       {f.tag}
                     </Pill>
-                    <span className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
-                      <span
-                        className={clsx(
-                          "block text-[16px] leading-[1.12] font-medium tracking-[-0.025em] text-balance sm:text-[22px] sm:tracking-[-0.03em]",
-                          onDark ? "text-white" : "text-foreground",
-                        )}
-                      >
+                    <span className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-5 sm:bottom-5">
+                      <span className="block text-[16px] leading-[1.12] font-medium tracking-[-0.025em] text-balance text-white sm:text-[22px] sm:tracking-[-0.03em]">
                         {f.title}
                       </span>
-                      <span
-                        className={clsx(
-                          "mt-2 hidden max-w-[17rem] text-[13.5px] leading-snug sm:block",
-                          onDark ? "text-white/65" : "text-muted-foreground",
-                        )}
-                      >
+                      <span className="mt-2 hidden max-w-[17rem] text-[13.5px] leading-snug text-white/65 sm:block">
                         {f.body}
                       </span>
                     </span>
@@ -126,14 +107,13 @@ export function HomeAbout() {
                   <Link
                     href="/courses"
                     aria-label={`${f.tag}: до каталогу курсів`}
-                    className={clsx(roundButton, "absolute top-0 right-0 group-hover:-rotate-45")}
+                    className={clsx(roundButton, "absolute top-0 right-0 group-hover:-rotate-45 max-sm:size-11")}
                   >
                     <ArrowIcon />
                   </Link>
                 </article>
               </Reveal>
-            );
-          })}
+          ))}
         </div>
       </div>
     </section>
@@ -270,7 +250,7 @@ export function HomeTracks() {
 export function HomeCTA({
   title = "Почни свій шлях",
   muted = "у QA сьогодні",
-  text = "Перші уроки кожного курсу відкриті безкоштовно — спробуй формат, перш ніж купувати.",
+  text = "Перші уроки кожного курсу відкриті безкоштовно — спробуй формат, перш\u00a0ніж купувати.",
   href = "/courses",
   cta = "Обрати курс",
 }: {
@@ -282,16 +262,16 @@ export function HomeCTA({
 }) {
   return (
     <section id="start" aria-labelledby="start-title" className="relative scroll-mt-24 px-2 pt-20 sm:px-3 sm:pt-28">
-      <div className="relative isolate flex min-h-[min(88svh,860px)] flex-col overflow-hidden rounded-[32px] bg-muted sm:rounded-[44px]">
+      <div className="relative isolate flex flex-col overflow-hidden rounded-[32px] bg-muted sm:min-h-[min(88svh,860px)] sm:rounded-[44px]">
         <SoftField tone="hero" className="absolute inset-0 -z-20" />
         <FlowField className="absolute inset-0 -z-20" />
         <span className="absolute inset-x-0 bottom-0 -z-10 h-[30%] bg-[linear-gradient(to_top,color-mix(in_srgb,var(--muted)_70%,transparent),transparent)]" />
-        <div className={clsx(container, "relative pt-14 pb-12 sm:pt-20")}>
+        <div className={clsx(container, "relative pt-14 pb-16 sm:pt-20 sm:pb-12")}>
           <Words id="start-title" text={title} muted={muted} className={clsx(h2, "max-w-[11ch] text-[clamp(48px,7.6vw,128px)] !leading-[0.94]")} />
           <Reveal>
             <p className={clsx(lead, "mt-6 max-w-[24rem] text-foreground/80")}>{text}</p>
           </Reveal>
-          <Reveal delay={0.08} className="mt-9 flex flex-wrap items-center gap-4">
+          <Reveal delay={0.08} className="mt-9 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <ArrowButton href={href}>{cta}</ArrowButton>
             <a href="mailto:support@qaroadmap.dev" className={clsx(ghostButton, focusRing)}>
               Написати нам

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { clsx } from "clsx";
 import { signOut } from "next-auth/react";
-import { Moon, Sun } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import { ease, focusRing } from "@/components/site/primitives";
 
@@ -135,6 +135,21 @@ export function SiteHeader({ isAuthenticated, overlay = false }: { isAuthenticat
             >
               {account.label}
             </Link>
+            {isAuthenticated && (
+              <button
+                type="button"
+                onClick={() => signOut({ callbackUrl: "/" })}
+                aria-label="Вийти з акаунту"
+                title="Вийти з акаунту"
+                className={clsx(
+                  "drop-in -ml-2 hidden size-12 place-items-center rounded-full text-foreground/70 transition-colors duration-300 hover:bg-foreground/[0.06] hover:text-foreground sm:grid",
+                  focusRing,
+                )}
+                style={{ "--d": "0.17s" } as CSSProperties}
+              >
+                <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
+              </button>
+            )}
             <Link
               href="/courses"
               className={clsx(

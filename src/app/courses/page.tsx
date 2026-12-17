@@ -44,17 +44,27 @@ function FlagshipCard({ course, index }: { course: SanityCourse; index: number }
 
   const card = (
     <>
-      <div className={clsx("relative aspect-[16/11] overflow-hidden rounded-[30px] bg-ink", isAvailable && "notch")}>
+      <div
+        className={clsx(
+          "relative aspect-[16/9] overflow-hidden rounded-[30px] bg-ink",
+          isAvailable ? "notch" : "max-sm:aspect-[16/7] max-sm:rounded-[24px]",
+        )}
+      >
         <SoftField
           tone={toneAt(index)}
           dots
           className={clsx("absolute inset-0 transition-transform duration-[1.4s]", isAvailable && "group-hover:scale-110", ease)}
         />
         <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_9_12/0.8),rgb(8_9_12/0.05)_65%)]" />
-        <Pill tone="glass" className="absolute top-5 left-5">
+        <Pill tone="glass" className={clsx("absolute top-5 left-5", !isAvailable && "max-sm:top-3.5 max-sm:left-3.5")}>
           {isAvailable ? "Доступний" : "Скоро"}
         </Pill>
-        <p className="absolute inset-x-5 bottom-5 text-[clamp(28px,3vw,44px)] leading-[1] font-medium tracking-[-0.045em] text-balance text-white sm:inset-x-7 sm:bottom-6">
+        <p
+          className={clsx(
+            "absolute inset-x-5 bottom-5 text-[clamp(28px,3vw,44px)] leading-[1] font-medium tracking-[-0.045em] text-balance text-white sm:inset-x-7 sm:bottom-6",
+            !isAvailable && "max-sm:inset-x-4 max-sm:bottom-3.5 max-sm:text-[22px]",
+          )}
+        >
           {course.title}
         </p>
       </div>
@@ -63,9 +73,13 @@ function FlagshipCard({ course, index }: { course: SanityCourse; index: number }
           <ArrowIcon />
         </span>
       )}
-      <div className="mt-5 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-1">
+      <div className={clsx("flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-1", isAvailable ? "mt-5" : "mt-3 sm:mt-5")}>
         <div className="max-w-[34rem]">
-          {course.tagline && <p className="text-[15px] leading-relaxed text-muted-foreground">{course.tagline}</p>}
+          {course.tagline && (
+            <p className={clsx("text-[15px] leading-relaxed text-muted-foreground", !isAvailable && "max-sm:line-clamp-2 max-sm:text-[14px]")}>
+              {course.tagline}
+            </p>
+          )}
           {meta && <p className="mt-2 text-[13px] text-foreground/70">{meta}</p>}
         </div>
         {isAvailable && discount && (
@@ -134,7 +148,7 @@ export default async function CoursesPage() {
           muted="у QA"
           lead="Кожен курс закриває окремий етап шляху в тестуванні — від нуля до автоматизації, від джуна до синьйора."
         >
-          <div className="mt-14 flex flex-col items-start gap-3 sm:flex-row sm:items-stretch sm:justify-between">
+          <div className="mt-10 flex flex-col items-start gap-3 sm:mt-14 sm:flex-row sm:items-stretch sm:justify-between">
             <Reveal>
               <StatCircle value={String(courses.length)} label="курсів у каталозі" />
             </Reveal>
@@ -151,7 +165,7 @@ export default async function CoursesPage() {
               muted="курси"
               lead="Повноцінні програми з нуля до результату — охоплюють весь шлях від теорії до практики."
             />
-            <ul className="mt-14 grid gap-x-3 gap-y-12 md:grid-cols-2 lg:mt-20">
+            <ul className="mt-10 grid gap-x-3 gap-y-8 sm:mt-14 sm:gap-y-12 md:grid-cols-2 lg:mt-20">
               {flagship.map((course, i) => (
                 <li key={course.slug}>
                   <Reveal delay={(i % 2) * 0.08} y={36}>
@@ -170,7 +184,7 @@ export default async function CoursesPage() {
               muted="на одну тему"
               lead="Фокусовані практичні модулі — для тих, хто хоче заглибитись у конкретний інструмент."
             />
-            <ul className="mt-14 flex flex-col gap-2 lg:mt-20">
+            <ul className="mt-10 flex flex-col gap-2 sm:mt-14 lg:mt-20">
               {mini.map((course, i) => (
                 <li key={course.slug}>
                   <Reveal delay={Math.min(i, 5) * 0.04} y={18}>
