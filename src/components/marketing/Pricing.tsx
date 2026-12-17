@@ -4,19 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import type { SanityCourse } from "@/types/sanity";
-import { getCourseDiscount } from "@/lib/courses";
+import { courseIncludes, getCourseDiscount } from "@/lib/courses";
 import { ArrowIcon, CheckIcon, container, ease, focusRing, h2, lead, Reveal, SoftField } from "@/components/site/primitives";
 import { Words } from "@/components/site/Words";
-
-const FEATURES = [
-  "Миттєвий доступ до всіх уроків — без очікування",
-  "Пишеш реальні AI-тести з LLM та агентами",
-  "Capstone-проєкт: збираєш автономного QA-агента",
-  "Discord-спільнота: ментори, відповіді, нетворк",
-  "Всі майбутні оновлення курсу без доплат",
-  "Сертифікат для LinkedIn та резюме",
-  "Довічний доступ — платиш раз, дивишся завжди",
-];
 
 type Props = {
   course: SanityCourse;
@@ -52,7 +42,8 @@ export function Pricing({ course, hasPurchased }: Props) {
     }
   }
 
-  const half = Math.ceil(FEATURES.length / 2);
+  const features = courseIncludes(course);
+  const half = Math.ceil(features.length / 2);
 
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="relative scroll-mt-24 py-24 sm:py-32">
@@ -62,15 +53,15 @@ export function Pricing({ course, hasPurchased }: Props) {
             <Words id="pricing-title" text="Один платіж —" muted="кар'єра назавжди" className={clsx(h2, "max-w-[14ch]")} />
             <Reveal>
               <p className={clsx(lead, "mt-6 max-w-[26rem]")}>
-                Навчись тестувати з AI зараз — поки це ще конкурентна перевага, а не вимога.
+                Платиш один раз — і курс твій назавжди, разом з усіма майбутніми оновленнями.
               </p>
             </Reveal>
           </div>
           {discountPct > 0 && (
             <Reveal>
-              <p className="flex rounded-full bg-muted p-1.5 text-[14px] font-medium">
-                <span className="rounded-full bg-background px-5 py-2.5 shadow-[0_6px_18px_-12px_rgb(0_0_0/0.35)]">−{discountPct}%</span>
-                <span className="px-5 py-2.5 text-muted-foreground">обмежена пропозиція</span>
+              <p className="flex rounded-full bg-[#e1692b]/12 p-1.5 text-[14px] font-medium ring-1 ring-[#e1692b]/35">
+                <span className="rounded-full bg-[#e1692b] px-5 py-2.5 text-white shadow-[0_8px_24px_-10px_rgb(225_105_43/0.7)]">−{discountPct}%</span>
+                <span className="px-5 py-2.5 text-[#ff9a62]">обмежена пропозиція</span>
               </p>
             </Reveal>
           )}
@@ -82,7 +73,7 @@ export function Pricing({ course, hasPurchased }: Props) {
               <p className="text-[20px] font-medium tracking-[-0.02em]">Що входить</p>
               <p className="mt-1.5 text-[14.5px] text-muted-foreground">Усе, щоб пройти шлях від уроку до офера.</p>
               <ul className="mt-10 flex flex-col gap-3">
-                {FEATURES.slice(0, half).map((f) => (
+                {features.slice(0, half).map((f) => (
                   <li key={f} className="flex gap-3 text-[15px] text-foreground/85">
                     <CheckIcon />
                     {f}
@@ -143,23 +134,20 @@ export function Pricing({ course, hasPurchased }: Props) {
 
           <Reveal delay={0.16} className="h-full">
             <div className="flex h-full flex-col rounded-[36px] bg-muted p-7 sm:p-9">
-              <p className="text-[20px] font-medium tracking-[-0.02em]">Без ризику</p>
-              <p className="mt-1.5 text-[14.5px] text-muted-foreground">Не підійшло — повернемо гроші.</p>
+              <p className="text-[20px] font-medium tracking-[-0.02em]">Спробуй до оплати</p>
+              <p className="mt-1.5 text-[14.5px] text-muted-foreground">Перші уроки відкриті — оціни формат без ризику.</p>
               <p className="mt-12 flex items-baseline gap-2">
-                <span className="text-[clamp(52px,5vw,68px)] leading-none font-medium tracking-[-0.05em]">30</span>
-                <span className="text-[14px] text-muted-foreground">днів на повернення</span>
+                <span className="text-[clamp(52px,5vw,68px)] leading-none font-medium tracking-[-0.05em]">0 грн</span>
+                <span className="text-[14px] text-muted-foreground">за перші уроки</span>
               </p>
               <ul className="mt-10 flex flex-col gap-3">
-                {FEATURES.slice(half).map((f) => (
+                {features.slice(half).map((f) => (
                   <li key={f} className="flex gap-3 text-[15px] text-foreground/85">
                     <CheckIcon />
                     {f}
                   </li>
                 ))}
               </ul>
-              <p className="mt-auto pt-10 text-[14px] text-muted-foreground">
-                Перші уроки — <span className="font-medium text-foreground">безкоштовно, без реєстрації</span>
-              </p>
             </div>
           </Reveal>
         </div>

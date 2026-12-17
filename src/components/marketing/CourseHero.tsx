@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { clsx } from "clsx";
 import type { SanityCourse } from "@/types/sanity";
-import { courseLessonCount, getCourseDiscount } from "@/lib/courses";
+import { courseLessonCount, getCourseDiscount, totalDurationMinutes } from "@/lib/courses";
 import {
   ArrowIcon,
   CheckIcon,
@@ -15,20 +15,7 @@ import {
 } from "@/components/site/primitives";
 import { Words } from "@/components/site/Words";
 
-function totalDurationMinutes(course: SanityCourse): number {
-  let total = 0;
-  for (const mod of course.modules) {
-    for (const lesson of mod.lessons) {
-      if (lesson.duration) {
-        const m = lesson.duration.match(/(\d+)/);
-        if (m) total += parseInt(m[1], 10);
-      }
-    }
-  }
-  return total;
-}
-
-const PERKS = ["Довічний доступ і оновлення", "30 днів гарантії повернення", "Сертифікат після завершення"];
+const PERKS = ["Довічний доступ і оновлення", "Перші уроки — безкоштовно", "Сертифікат після завершення"];
 
 /** Course hero on the template's rounded stage, with a floating price card */
 export function CourseHero({ course, hasPurchased = false }: { course: SanityCourse; hasPurchased?: boolean }) {

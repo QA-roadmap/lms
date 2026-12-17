@@ -3,55 +3,46 @@ import { container, ease, Reveal } from "@/components/site/primitives";
 import { Words } from "@/components/site/Words";
 import { QuoteCarousel, type Quote } from "@/components/marketing/HomeInteractive";
 import { getCourses } from "@/lib/sanity";
-import { courseLessonCount } from "@/lib/courses";
+import { courseLessonCount, pluralUk } from "@/lib/courses";
 
 export const TESTIMONIALS: Quote[] = [
   {
     quote:
       "Найкраща інвестиція в кар'єру. Вже на третьому тижні я писала перші тест-кейси, а через два місяці після курсу отримала офер на позицію QA Engineer.",
     name: "Олена Ткаченко",
-    title: "QA Engineer @ Genesis",
+    title: "QA Engineer",
   },
   {
     quote:
       "Пройшов з десяток курсів з тестування. Це єдиний, де реально показують, як працює QA в продуктовій команді — баг-репорти, регресія, робота з розробниками.",
     name: "Андрій Мельник",
-    title: "Senior QA Engineer @ EPAM",
+    title: "Senior QA Engineer",
   },
   {
     quote:
       "Модуль з автоматизації повністю змінив мій підхід до тестування. Перейшла від ручних чек-листів до власних тестових фреймворків на Playwright.",
     name: "Юлія Коваленко",
-    title: "QA Automation Engineer @ Grammarly",
+    title: "QA Automation Engineer",
   },
   {
     quote:
       "Дуже цінний практичний матеріал. Після кожного уроку відчуваєш реальний прогрес. Тест-дизайн та API-тестування розібрані чітко і по суті.",
     name: "Максим Іванченко",
-    title: "QA Engineer @ Preply",
+    title: "QA Engineer",
   },
   {
     quote:
       "Курс допоміг систематизувати знання після 2 років хаотичного навчання. Тепер розумію як тестувати API, пишу нормальні тест-кейси і не боюся SQL.",
     name: "Катерина Борисова",
-    title: "Manual QA @ Readdle",
+    title: "Manual QA",
   },
   {
     quote:
       "Зміна сфери з бухгалтерії в QA здавалась нереальною — але цей курс буквально взяв мене за руку і провів від «що таке API» до першого офера.",
     name: "Наталія Семенюк",
-    title: "QA Engineer @ MacPaw",
+    title: "QA Engineer",
   },
 ];
-
-/** "урок" / "уроки" / "уроків" for a count */
-function lessonsWord(n: number) {
-  const d = n % 10;
-  const dd = n % 100;
-  if (d === 1 && dd !== 11) return "урок";
-  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return "уроки";
-  return "уроків";
-}
 
 /** Template «proof» block: quote carousel + a dark stat card and a soft one */
 export async function Testimonials({
@@ -96,7 +87,7 @@ export async function Testimonials({
                 ))}
                 <p className="relative text-[clamp(56px,6vw,88px)] leading-none font-medium tracking-[-0.055em]">{lessons}</p>
                 <p className="relative max-w-[16rem] text-[15px] leading-snug text-background/70">
-                  {lessonsWord(lessons)} із практикою в курсах QA Roadmap
+                  {pluralUk(lessons, ["урок", "уроки", "уроків"])} із практикою в курсах QA Roadmap
                 </p>
               </div>
             </Reveal>
@@ -108,8 +99,8 @@ export async function Testimonials({
             </Reveal>
             <Reveal delay={0.2} className="lg:hidden">
               <div className="flex aspect-square flex-col items-center justify-center rounded-full bg-muted p-6 text-center">
-                <p className="text-[clamp(40px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">30</p>
-                <p className="mt-2 text-[13.5px] leading-snug text-muted-foreground">днів гарантії повернення</p>
+                <p className="text-[clamp(40px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">0 грн</p>
+                <p className="mt-2 text-[13.5px] leading-snug text-muted-foreground">за перші уроки кожного курсу</p>
               </div>
             </Reveal>
           </div>
