@@ -14,8 +14,18 @@ export function Hero({ featured }: { featured?: SanityCourse }) {
     <>
       <section
         aria-labelledby="hero-title"
-        className="group/hero relative isolate flex h-[calc(100svh-72px)] max-h-[64vw] min-h-[600px] flex-col overflow-hidden rounded-b-[32px] bg-muted max-sm:max-h-none sm:rounded-b-[44px]"
+        className="group/hero relative isolate flex h-[calc(100svh-72px)] max-h-[64vw] min-h-[600px] flex-col overflow-hidden bg-muted [--r:32px] max-sm:max-h-none sm:[--r:44px]"
       >
+        {/* Rounded bottom corners painted on top in the page colour, not clipped:
+            some GPUs ignore a rounded clip on the WebGL canvas and show white there */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 left-0 z-30 size-(--r) bg-[radial-gradient(circle_var(--r)_at_100%_0,transparent_calc(var(--r)-0.75px),var(--background)_var(--r))]"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute right-0 bottom-0 z-30 size-(--r) bg-[radial-gradient(circle_var(--r)_at_0_0,transparent_calc(var(--r)-0.75px),var(--background)_var(--r))]"
+        />
         <SoftField tone="hero" className="absolute inset-0 -z-20" />
         <FlowField className="absolute inset-0 -z-20" />
         <span
