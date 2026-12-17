@@ -43,7 +43,6 @@ export function CourseHero({ course, hasPurchased = false }: { course: SanityCou
     { value: String(lessonCount), label: "уроків" },
     { value: String(course.modules.length), label: "модулів" },
     ...(durationHours ? [{ value: `${durationHours}+`, label: "годин відео" }] : []),
-    { value: "855+", label: "студентів" },
     { value: "4,9", label: "рейтинг" },
   ];
 

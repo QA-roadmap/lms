@@ -158,7 +158,7 @@ export function Pricing({ course, hasPurchased }: Props) {
                 ))}
               </ul>
               <p className="mt-auto pt-10 text-[14px] text-muted-foreground">
-                Вже навчається <span className="font-medium text-foreground">855+ студентів</span>
+                Перші уроки — <span className="font-medium text-foreground">безкоштовно, без реєстрації</span>
               </p>
             </div>
           </Reveal>

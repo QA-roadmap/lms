@@ -2,6 +2,8 @@ import { clsx } from "clsx";
 import { container, ease, Reveal } from "@/components/site/primitives";
 import { Words } from "@/components/site/Words";
 import { QuoteCarousel, type Quote } from "@/components/marketing/HomeInteractive";
+import { getCourses } from "@/lib/sanity";
+import { courseLessonCount } from "@/lib/courses";
 
 export const TESTIMONIALS: Quote[] = [
   {
@@ -42,8 +44,17 @@ export const TESTIMONIALS: Quote[] = [
   },
 ];
 
+/** "урок" / "уроки" / "уроків" for a count */
+function lessonsWord(n: number) {
+  const d = n % 10;
+  const dd = n % 100;
+  if (d === 1 && dd !== 11) return "урок";
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return "уроки";
+  return "уроків";
+}
+
 /** Template «proof» block: quote carousel + a dark stat card and a soft one */
-export function Testimonials({
+export async function Testimonials({
   quotes = TESTIMONIALS,
   title = "Студенти, що починали з нуля,",
   muted = "вже працюють у QA",
@@ -52,6 +63,10 @@ export function Testimonials({
   title?: string;
   muted?: string;
 }) {
+  // Real figure from the catalog (not a marketing number)
+  const courses = await getCourses();
+  const lessons = courses.reduce((acc, c) => acc + courseLessonCount(c), 0);
+
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="relative scroll-mt-24 py-24 sm:py-32">
       <div className={container}>
@@ -79,9 +94,9 @@ export function Testimonials({
                     )}
                   />
                 ))}
-                <p className="relative text-[clamp(56px,6vw,88px)] leading-none font-medium tracking-[-0.055em]">855+</p>
+                <p className="relative text-[clamp(56px,6vw,88px)] leading-none font-medium tracking-[-0.055em]">{lessons}</p>
                 <p className="relative max-w-[16rem] text-[15px] leading-snug text-background/70">
-                  студентів уже навчаються на платформі
+                  {lessonsWord(lessons)} із практикою в курсах QA Roadmap
                 </p>
               </div>
             </Reveal>

@@ -20,9 +20,11 @@ import {
   type Tone,
 } from "@/components/site/primitives";
 import { Words } from "@/components/site/Words";
-import { CourseDeck, type DeckItem } from "@/components/marketing/HomeInteractive";
+import { CourseDeck, RouteLine, type DeckItem } from "@/components/marketing/HomeInteractive";
 import { courseLessonCount } from "@/lib/courses";
 import type { SanityCourse } from "@/types/sanity";
+import { FlowField } from "@/components/site/FlowField";
+import { ApiMotion, AutoMotion, ManualMotion } from "@/components/marketing/TrackMotion";
 
 /** "N модулів · M уроків", or empty for courses whose curriculum isn't published yet */
 export function courseMeta(course: SanityCourse) {
@@ -42,15 +44,6 @@ export function pickFeatured(courses: SanityCourse[]) {
 }
 
 /** Tiny blurred capsule set inline with display text */
-function InlineBlob({ tone }: { tone: Tone }) {
-  return (
-    <span className="relative mx-[0.12em] inline-block h-[0.74em] w-[1.9em] overflow-hidden rounded-full align-[-0.06em]">
-      <SoftField tone={tone} className="absolute inset-0 scale-x-150 saturate-125" />
-      <span className="absolute inset-x-[18%] top-[12%] h-[28%] rounded-full bg-white/40 blur-[2px]" />
-    </span>
-  );
-}
-
 /* ---------- Про платформу: statement + four format cards ---------- */
 
 const FORMAT: { tag: string; title: string; body: string; look: "ink" | Tone | "muted" }[] = [
@@ -71,14 +64,8 @@ export function HomeAbout() {
           <Words
             as="p"
             className="text-[clamp(36px,5.6vw,88px)] leading-[1.04] font-medium tracking-[-0.045em] text-balance"
-            segments={[
-              { t: "QA Roadmap — маршрут для тих, хто думає" },
-              { node: <InlineBlob tone="dusk" /> },
-              { t: "тест-кейсами." },
-              { t: "Від першого баг-репорту до", muted: true },
-              { node: <InlineBlob tone="ember" /> },
-              { t: "автотестів.", muted: true },
-            ]}
+            text="QA Roadmap — маршрут для тих, хто думає тест-кейсами."
+            muted="Від першого баг-репорту до автотестів."
           />
           <Reveal className="mx-auto mt-10 max-w-[28rem]">
             <p className="text-[15px] leading-relaxed text-muted-foreground">
@@ -87,6 +74,8 @@ export function HomeAbout() {
             </p>
           </Reveal>
         </div>
+
+        <RouteLine />
 
         <div className="mt-20 grid grid-cols-2 gap-2 sm:mt-28 sm:gap-3 lg:grid-cols-4">
           {FORMAT.map((f, i) => {
@@ -175,7 +164,7 @@ export function HomePrograms({ courses }: { courses: SanityCourse[] }) {
             <StatCircle value={String(courses.length)} label="курсів у каталозі QA Roadmap" />
           </Reveal>
           <Reveal delay={0.08} className="w-full sm:w-auto">
-            <StatCard value="4,9" title="Оцінка від студентів" body={`855+ студентів і ${lessons}+ уроків — від основ до автоматизації.`} />
+            <StatCard value="4,9" title="Оцінка від студентів" body={`${lessons}+ уроків — від основ до автоматизації.`} />
           </Reveal>
         </div>
         <h2 id="programs-title" className="relative mt-12 text-[clamp(52px,9.6vw,168px)] leading-[0.92] font-medium tracking-[-0.055em] md:mt-6">
@@ -204,7 +193,7 @@ type Track = {
   title: string;
   body: string;
   align: "left" | "center" | "right";
-  tiles: { cls: string; y: number; tone?: Tone; node?: ReactNode }[];
+  Motion: (props: { className?: string }) => ReactNode;
 };
 
 const TRACKS: Track[] = [
@@ -213,72 +202,21 @@ const TRACKS: Track[] = [
     title: "Тестуй як професіонал",
     body: "Тест-дизайн, чек-листи й баг-репорти, з якими розробники не сперечаються.",
     align: "left",
-    tiles: [
-      { cls: "left-0 top-0 aspect-square w-[34%]", y: 70, tone: "fog" },
-      { cls: "left-[40%] top-[14%] aspect-[4/5] w-[52%]", y: 30, tone: "dusk" },
-      {
-        cls: "left-[4%] top-[58%] w-[44%]",
-        y: 75,
-        node: (
-          <div className="rounded-[22px] bg-muted p-3 pb-4 text-[12px]">
-            {["Логін з валідними даними", "Порожній пароль", "Пароль 129 символів"].map((t, i) => (
-              <p key={t} className="flex items-center gap-2 rounded-[12px] px-1 py-1">
-                <span className={clsx("grid size-4 place-items-center rounded-full text-[10px]", i < 2 ? "bg-foreground text-background" : "bg-foreground/10")}>
-                  {i < 2 ? "✓" : ""}
-                </span>
-                <span className="truncate">{t}</span>
-              </p>
-            ))}
-          </div>
-        ),
-      },
-    ],
+    Motion: ManualMotion,
   },
   {
     word: "API.",
     title: "Зазирни під капот",
     body: "Postman, REST, статус-коди й SQL — перевіряєш дані там, де вони живуть.",
     align: "center",
-    tiles: [
-      { cls: "left-[18%] top-[6%] aspect-[3/4] w-[58%]", y: 25, tone: "sand" },
-      { cls: "left-0 top-[58%] aspect-[4/3] w-[36%]", y: 80, tone: "sea" },
-      {
-        cls: "right-0 top-[48%] w-[46%]",
-        y: 60,
-        node: (
-          <div className="rounded-[22px] bg-muted p-3 font-mono text-[11.5px] leading-[1.6]">
-            <p>
-              <span className="font-semibold">GET</span> /users/42
-            </p>
-            <p className="text-muted-foreground">{"{ \"id\": 42, \"role\": \"qa\" }"}</p>
-            <p className="mt-1 inline-flex rounded-full bg-foreground px-2 py-0.5 font-sans text-[11px] text-background">200 OK</p>
-          </div>
-        ),
-      },
-    ],
+    Motion: ApiMotion,
   },
   {
     word: "Авто.",
     title: "Тести, що біжать самі",
     body: "Selenium і Playwright: від першого скрипта до власного фреймворку в портфоліо.",
     align: "right",
-    tiles: [
-      { cls: "right-0 top-0 aspect-square w-[60%]", y: 35, tone: "ember" },
-      {
-        cls: "left-[4%] top-[48%] w-[44%]",
-        y: 75,
-        node: (
-          <div className="rounded-[22px] bg-muted p-3 pb-4">
-            <div className="flex gap-1.5">
-              {["#2442f5", "#6b8cff", "#e1692b", "#dec199"].map((c) => (
-                <span key={c} className="aspect-square flex-1 rounded-full ring-1 ring-foreground/10 ring-inset" style={{ background: c }} />
-              ))}
-            </div>
-            <p className="mt-4 px-1 text-[12px] text-muted-foreground">✓ 48 passed · 0 failed</p>
-          </div>
-        ),
-      },
-    ],
+    Motion: AutoMotion,
   },
 ];
 
@@ -291,30 +229,24 @@ export function HomeTracks() {
         </h2>
         <div className="grid gap-16 md:grid-cols-3 md:gap-8">
           {TRACKS.map((t) => (
-            <div key={t.word} className="@container flex flex-col">
-              <Reveal y={30} blur={16}>
-                <p
-                  aria-hidden
-                  className={clsx(
-                    "text-[length:min(22cqi,132px)] leading-[0.9] font-medium tracking-[-0.055em] whitespace-nowrap",
-                    t.align === "center" && "md:text-center",
-                    t.align === "right" && "md:text-right",
-                  )}
-                >
-                  {t.word}
-                </p>
-              </Reveal>
-              <div className="relative mt-10 aspect-square w-full max-md:max-h-[640px] md:mt-16 md:aspect-auto md:h-[clamp(300px,30vw,440px)]">
-                {t.tiles.map((tile, i) => (
-                  <Reveal key={i} y={tile.y} delay={i * 0.08} className={clsx("absolute", tile.cls)}>
-                    {tile.node ?? (
-                      <div className="relative size-full overflow-hidden rounded-[22px] bg-ink [aspect-ratio:inherit]">
-                        <SoftField tone={tile.tone} dots className="absolute inset-0" />
-                      </div>
+            <div key={t.word} className="flex flex-col">
+              <div className="@container">
+                <Reveal y={30} blur={16}>
+                  <p
+                    aria-hidden
+                    className={clsx(
+                      "text-[length:min(22cqi,132px)] leading-[0.9] font-medium tracking-[-0.055em] whitespace-nowrap",
+                      t.align === "center" && "md:text-center",
+                      t.align === "right" && "md:text-right",
                     )}
-                  </Reveal>
-                ))}
+                  >
+                    {t.word}
+                  </p>
+                </Reveal>
               </div>
+              <Reveal y={40} delay={0.08} className="mx-auto mt-6 aspect-square w-full max-w-[440px] md:mt-10">
+                <t.Motion />
+              </Reveal>
               <Reveal
                 className={clsx(
                   "mt-6 max-w-[22rem]",
@@ -352,7 +284,8 @@ export function HomeCTA({
     <section id="start" aria-labelledby="start-title" className="relative scroll-mt-24 px-2 pt-20 sm:px-3 sm:pt-28">
       <div className="relative isolate flex min-h-[min(88svh,860px)] flex-col overflow-hidden rounded-[32px] bg-muted sm:rounded-[44px]">
         <SoftField tone="hero" className="absolute inset-0 -z-20" />
-        <span className="absolute inset-x-0 bottom-0 -z-10 h-[45%] bg-[linear-gradient(to_top,var(--muted),transparent)]" />
+        <FlowField className="absolute inset-0 -z-20" />
+        <span className="absolute inset-x-0 bottom-0 -z-10 h-[30%] bg-[linear-gradient(to_top,color-mix(in_srgb,var(--muted)_70%,transparent),transparent)]" />
         <div className={clsx(container, "relative pt-14 pb-12 sm:pt-20")}>
           <Words id="start-title" text={title} muted={muted} className={clsx(h2, "max-w-[11ch] text-[clamp(48px,7.6vw,128px)] !leading-[0.94]")} />
           <Reveal>

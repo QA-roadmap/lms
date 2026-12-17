@@ -2,6 +2,7 @@ import Link from "next/link";
 import { clsx } from "clsx";
 import type { CSSProperties } from "react";
 import { ArrowButton, container, ease, focusRing, h1, Pill, Reveal, SoftField } from "@/components/site/primitives";
+import { FlowField } from "@/components/site/FlowField";
 import { courseMeta } from "@/components/marketing/HomeSections";
 import type { SanityCourse } from "@/types/sanity";
 
@@ -16,6 +17,7 @@ export function Hero({ featured }: { featured?: SanityCourse }) {
         className="group/hero relative isolate flex h-[calc(100svh-72px)] max-h-[64vw] min-h-[600px] flex-col overflow-hidden rounded-b-[32px] bg-muted max-sm:max-h-none sm:rounded-b-[44px]"
       >
         <SoftField tone="hero" className="absolute inset-0 -z-20" />
+        <FlowField className="absolute inset-0 -z-20" />
         <span
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[55%] bg-[linear-gradient(to_top,color-mix(in_srgb,var(--muted)_70%,transparent),transparent)]"

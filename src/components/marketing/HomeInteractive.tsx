@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Bug, Database, FlaskConical, GitBranch, ListChecks, MousePointerClick, Send } from "lucide-react";
 import { useReducedMotionPref } from "@/components/site/Reveal";
+import { Words } from "@/components/site/Words";
 import { ArrowIcon, ease, focusRing, roundButton, SoftField, type Tone } from "@/components/site/primitives";
 
 /* =====================================================================
@@ -245,12 +247,20 @@ export function ProcessSteps() {
                   transform: `scale(${1.16 - active * 0.08})`,
                 }}
               >
-                <SoftField tone="sea" sharp={active === 2} className="absolute inset-0" />
+                {/* Photo: Jonas Leupe on Unsplash — unsplash.com/photos/NmVC9Le16eo (cropped 5:4 to the desk via rect) */}
+                <Image
+                  src="https://images.unsplash.com/photo-1612534526511-dd27833d6e50?rect=277,971,3605,2884&auto=format&w=1800&q=80"
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  className="object-cover object-[55%_45%]"
+                />
+                <span className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.25),transparent_35%,transparent_60%,rgb(0_0_0/0.45))]" />
               </div>
               <span
                 aria-hidden
                 className="soft-dots transition-opacity duration-1000"
-                style={{ opacity: 0.9 - active * 0.3 }}
+                style={{ opacity: 0.6 - active * 0.25 }}
               />
 
               <div
@@ -287,7 +297,7 @@ export function ProcessSteps() {
                   active === 2 ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0 blur-sm",
                 )}
               >
-                <span aria-hidden className="size-2 rounded-full bg-[#2442f5]" />
+                <span aria-hidden className="size-2 rounded-full bg-[var(--ok)]" />
                 Сертифікат готовий
               </div>
 
@@ -329,58 +339,114 @@ const TOOLS: { name: string; body: string; code: string; tone: Tone; icon: React
 
 export function ToolsRail() {
   const rail = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ start: 0, size: 1, atStart: true, atEnd: false });
+
+  const measure = useCallback(() => {
+    const el = rail.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setPos({
+      start: el.scrollWidth ? el.scrollLeft / el.scrollWidth : 0,
+      size: el.scrollWidth ? el.clientWidth / el.scrollWidth : 1,
+      atStart: el.scrollLeft <= 4,
+      atEnd: el.scrollLeft >= max - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
   const scroll = (d: number) => {
     const el = rail.current;
     if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-tool]");
-    el.scrollBy({ left: d * ((card?.offsetWidth ?? 330) + 12), behavior: "smooth" });
+    el.scrollBy({ left: d * ((card?.offsetWidth ?? 300) + 12), behavior: "smooth" });
   };
 
+  const arrow = clsx(roundButton, "disabled:pointer-events-none disabled:opacity-30");
+
   return (
-    <section id="tools" aria-labelledby="tools-title" className="relative py-24 sm:py-32">
+    <section id="tools" aria-labelledby="tools-title" className="relative overflow-hidden py-24 sm:py-32">
       <div className="mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-12 rounded-[40px] bg-muted p-6 sm:p-10 lg:grid-cols-12 lg:gap-8 lg:p-14">
-          <div className="flex min-w-0 flex-col lg:col-span-4">
-            <h2 id="tools-title" className="text-[clamp(40px,4.6vw,72px)] leading-[0.96] font-medium tracking-[-0.05em]">
-              Інструменти, з якими працюють QA
-            </h2>
-            <p className="mt-6 text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
-              Від першого чек-листа до фреймворку автотестів —<span className="sm:block"> усе на практиці.</span>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-[40rem]">
+            <Words
+              id="tools-title"
+              text="Інструменти,"
+              muted="з якими працюють QA."
+              className="text-[clamp(40px,5.4vw,84px)] leading-[0.96] font-medium tracking-[-0.05em] text-balance"
+            />
+            <p className="mt-6 max-w-[28rem] text-[16px] leading-[1.6] text-pretty text-muted-foreground sm:text-[17px]">
+              Від першого чек-листа до фреймворку автотестів — усе на практиці, на реальних задачах.
             </p>
-            <div className="mt-10 flex gap-2 lg:mt-auto">
-              <button type="button" aria-label="Попередній інструмент" onClick={() => scroll(-1)} className={roundButton}>
-                <ArrowIcon direction="left" />
-              </button>
-              <button type="button" aria-label="Наступний інструмент" onClick={() => scroll(1)} className={roundButton}>
-                <ArrowIcon />
-              </button>
-            </div>
           </div>
-          <div className="relative -mx-6 min-w-0 sm:-mx-10 lg:col-span-8 lg:mr-[-3.5rem] lg:ml-[-2rem]">
-            <div
-              ref={rail}
-              role="region"
-              aria-label="Інструменти"
-              tabIndex={0}
-              className="flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pt-1 pb-2 [scrollbar-width:none] sm:scroll-px-10 sm:px-10 lg:pr-14 lg:pl-8 [&::-webkit-scrollbar]:hidden"
+          <div className="flex gap-2">
+            <button type="button" aria-label="Попередній інструмент" onClick={() => scroll(-1)} disabled={pos.atStart} className={arrow}>
+              <ArrowIcon direction="left" />
+            </button>
+            <button type="button" aria-label="Наступний інструмент" onClick={() => scroll(1)} disabled={pos.atEnd} className={arrow}>
+              <ArrowIcon />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={rail}
+          role="region"
+          aria-label="Інструменти"
+          tabIndex={0}
+          onScroll={measure}
+          className={clsx(
+            "-mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:-mx-10 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden",
+            focusRing,
+          )}
+        >
+          {TOOLS.map((t, i) => (
+            <article
+              key={t.name}
+              data-tool
+              className="group/card relative aspect-[4/5] w-[clamp(264px,23vw,320px)] shrink-0 snap-start overflow-hidden rounded-[28px] bg-ink text-white"
             >
-              {TOOLS.map((t) => (
-                <article key={t.name} data-tool className="group/card relative w-[min(78vw,330px)] shrink-0 snap-start">
-                  <div className="notch relative aspect-[3/4] overflow-hidden rounded-[30px] bg-ink [--nx:34px] [--ny:22px] [--nr:44px]">
-                    <SoftField tone={t.tone} dots className={clsx("absolute inset-0 transition-transform duration-[1.2s] group-hover/card:scale-105", ease)} />
-                    <span className="absolute inset-x-6 top-[34%] text-center font-mono text-[13px] text-white/75">{t.code}</span>
-                    <span className="absolute inset-x-3 bottom-3 rounded-[18px] bg-black/55 p-4 text-white backdrop-blur-xl">
-                      <span className="block text-[18px] font-medium tracking-[-0.02em]">{t.name}</span>
-                      <span className="mt-1 block text-[13px] leading-snug text-white/85">{t.body}</span>
-                    </span>
-                  </div>
-                  <span className="absolute top-0 left-0 grid h-[44px] w-[68px] place-items-center rounded-full bg-background text-foreground/75 [&_svg]:size-[18px] [&_svg]:stroke-[1.6]">
+              <SoftField
+                tone={t.tone}
+                dots
+                className={clsx("absolute inset-0 transition-transform duration-[1.2s] group-hover/card:scale-110", ease)}
+              />
+              <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(7_9_13/0.82)_6%,rgb(7_9_13/0.2)_52%,transparent)]" />
+
+              <div className="relative flex h-full flex-col p-5">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-11 place-items-center rounded-full bg-white/14 backdrop-blur-md [&_svg]:size-[18px] [&_svg]:stroke-[1.7]">
                     {t.icon}
                   </span>
-                </article>
-              ))}
-            </div>
-          </div>
+                  <span className="text-[13px] text-white/55 tabular-nums">
+                    {String(i + 1).padStart(2, "0")} / {String(TOOLS.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center justify-center">
+                  <span className="max-w-full truncate rounded-full bg-white/10 px-4 py-2 font-mono text-[12.5px] text-white/85 backdrop-blur-md">
+                    {t.code}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-[22px] leading-tight font-medium tracking-[-0.03em]">{t.name}</h3>
+                  <p className="mt-2 text-[14px] leading-snug text-pretty text-white/75">{t.body}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div aria-hidden className="relative mt-8 h-[2px] overflow-hidden rounded-full bg-foreground/10">
+          <span
+            className="absolute inset-y-0 rounded-full bg-foreground transition-[left,width] duration-300"
+            style={{ left: `${pos.start * 100}%`, width: `${pos.size * 100}%` }}
+          />
         </div>
       </div>
     </section>
@@ -451,6 +517,136 @@ export function QuoteCarousel({ quotes }: { quotes: Quote[] }) {
       <p aria-live="polite" className="sr-only">
         Відгук {i + 1} з {n}
       </p>
+    </div>
+  );
+}
+
+/* =====================================================================
+   Route line — the roadmap under the about statement; fills on scroll
+   ===================================================================== */
+
+const ROUTE = [
+  { n: "01", t: "Тест-кейси", d: "Чек-листи й тест-дизайн" },
+  { n: "02", t: "Баг-репорти", d: "Дефекти, вимоги, Jira" },
+  { n: "03", t: "API", d: "Postman, SQL, логи" },
+  { n: "04", t: "Автотести", d: "Playwright і Selenium" },
+];
+
+export function RouteLine() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotionPref();
+  const [scrolled, setScrolled] = useState(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      setScrolled(Math.max(0, Math.min(1, (vh * 0.9 - r.top) / (vh * 0.5))));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [reduced]);
+
+  const progress = reduced ? 1 : scrolled;
+  const last = ROUTE.length - 1;
+
+  return (
+    <div ref={ref} className="relative mx-auto mt-16 max-w-[1080px] sm:mt-20">
+      {/* Phones: simple vertical track */}
+      <span aria-hidden className="absolute top-[22px] bottom-[22px] left-[21px] w-px bg-foreground/15 sm:hidden" />
+      <span
+        aria-hidden
+        className="absolute top-[22px] left-[21px] w-px bg-accent sm:hidden"
+        style={{ height: `calc((100% - 44px) * ${progress})` }}
+      />
+
+      {/* sm+: technical track — ruler ticks, progress, signal pulses */}
+      <svg aria-hidden className="absolute inset-x-0 top-0 hidden h-[44px] w-full overflow-visible text-foreground sm:block">
+        <line x1="12.5%" x2="87.5%" y1="22" y2="22" stroke="currentColor" strokeOpacity="0.14" />
+        <line x1="12.5%" x2="87.5%" y1="22" y2="22" stroke="currentColor" strokeOpacity="0.22" strokeWidth="7" strokeDasharray="1 13" />
+        <line x1="12.5%" x2={`${12.5 + 75 * progress}%`} y1="22" y2="22" stroke="var(--accent)" strokeWidth="1.5" />
+        {!reduced && (
+          <line
+            x1="12.5%"
+            x2={`${12.5 + 75 * progress}%`}
+            y1="22"
+            y2="22"
+            stroke="var(--accent)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="5 55"
+            className="animate-[route-signal_1.8s_linear_infinite]"
+          />
+        )}
+      </svg>
+      {/* progress head: reticle + readout */}
+      <span
+        aria-hidden
+        className={clsx(
+          "absolute top-[22px] hidden -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300 sm:block",
+          progress > 0.97 && "opacity-0",
+        )}
+        style={{ left: `calc(12.5% + 75% * ${progress})` }}
+      >
+        <span className="relative grid size-5 place-items-center rounded-full border border-accent">
+          <span className="size-1.5 rounded-full bg-accent" />
+          <span className="absolute -top-[5px] left-1/2 h-[4px] w-px -translate-x-1/2 bg-accent" />
+          <span className="absolute -bottom-[5px] left-1/2 h-[4px] w-px -translate-x-1/2 bg-accent" />
+        </span>
+        <span className="absolute -top-6 left-1/2 -translate-x-1/2 font-mono text-[10.5px] whitespace-nowrap text-accent tabular-nums">
+          {Math.round(progress * 100)}%
+        </span>
+      </span>
+
+      <ol className="relative grid gap-7 text-left sm:grid-cols-4 sm:gap-4 sm:text-center">
+        {ROUTE.map((s, i) => {
+          const reached = progress >= i / last - 0.02;
+          return (
+            <li key={s.n} className="flex items-start gap-4 sm:flex-col sm:items-center sm:gap-0">
+              <span
+                data-stop
+                className={clsx(
+                  "relative grid size-11 shrink-0 place-items-center rounded-full text-[13px] font-medium tabular-nums transition-colors duration-500",
+                  reached ? "bg-foreground text-background" : "bg-muted text-muted-foreground",
+                )}
+              >
+                {s.n}
+                {reached && (
+                  <span
+                    aria-hidden
+                    className="absolute -inset-[7px] rounded-full border border-dashed border-foreground/35 motion-safe:animate-[spin_14s_linear_infinite]"
+                  />
+                )}
+              </span>
+              <span className="pt-1.5 sm:pt-0">
+                <span
+                  className={clsx(
+                    "block text-[19px] font-medium tracking-[-0.025em] transition-colors duration-500 sm:mt-5 sm:text-[21px]",
+                    reached ? "text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {s.t}
+                </span>
+                <span className="mt-1 block text-[14px] text-muted-foreground">{s.d}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
