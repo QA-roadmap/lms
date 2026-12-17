@@ -10,6 +10,7 @@ import { ModuleAccordion } from "@/components/marketing/ModuleAccordion";
 import { CourseTestimonials } from "@/components/marketing/CourseTestimonials";
 import { CourseFAQ } from "@/components/marketing/CourseFAQ";
 import { Pricing } from "@/components/marketing/Pricing";
+import { CourseSectionNav } from "@/components/marketing/CourseSectionNav";
 import { HomeCTA } from "@/components/marketing/HomeSections";
 import { Section, SectionHead } from "@/components/site/primitives";
 import { getCourses, getCourseBySlug, getCourseBySlugPreview } from "@/lib/sanity";
@@ -131,6 +132,18 @@ export default async function CourseDetailPage({ params }: Props) {
           />
         )}
       </main>
+
+      <CourseSectionNav
+        sections={[
+          { id: "outcomes", label: "Результати" },
+          { id: "for-whom", label: "Для кого" },
+          { id: "curriculum", label: "Програма" },
+          { id: "skills", label: "Навички" },
+          { id: "reviews", label: "Відгуки" },
+          ...(showPricing && !hasPurchased ? [{ id: "pricing", label: "Ціна" }] : []),
+          { id: "faq", label: "FAQ" },
+        ]}
+      />
 
       <Footer />
     </div>
