@@ -1,4 +1,5 @@
 import { signIn } from "@/auth";
+import { providerBtnCls } from "@/components/auth/styles";
 
 type Props = {
   redirectTo: string;
@@ -22,7 +23,7 @@ export function GitHubSignInButton({
         type="submit"
         className={
           className ??
-          "flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-700 bg-zinc-800 py-3 text-sm font-medium text-white hover:bg-zinc-700 transition-colors"
+          providerBtnCls
         }
       >
         <GitHubIcon />

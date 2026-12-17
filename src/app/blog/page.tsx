@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getAllPosts } from "@/lib/sanity";
 import { Navbar } from "@/components/marketing/Navbar";
 import { Footer } from "@/components/marketing/Footer";
+import { HomeCTA } from "@/components/marketing/HomeSections";
 import { BlogPostsGrid } from "@/components/blog/BlogPostsGrid";
+import { container, PageIntro } from "@/components/site/primitives";
 
 export const metadata: Metadata = {
   title: "QA Journal — статті та гайди для QA-інженерів",
@@ -18,25 +20,30 @@ export default async function BlogPage({ searchParams }: Props) {
   const { category } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
+    <div className="site min-h-screen bg-background">
+      <Navbar overlay />
 
-      <main className="mx-auto max-w-5xl px-4 py-16">
-        <div className="mb-12">
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            QA Journal
-          </h1>
-          <p className="mt-3 text-zinc-400">
-            Статті, гайди та практичні поради для QA-інженерів — від основ тестування
-            до AI-інструментів
-          </p>
+      <main>
+        <PageIntro
+          title="QA Journal —"
+          muted="статті й гайди"
+          lead="Практичні поради для QA-інженерів — від основ тестування до AI-інструментів."
+        />
+
+        <div className={`${container} pt-6 pb-8`}>
+          {posts.length === 0 ? (
+            <p className="text-muted-foreground">Статей поки немає — зазирни трохи згодом.</p>
+          ) : (
+            <BlogPostsGrid posts={posts} initialCategory={category} />
+          )}
         </div>
 
-        {posts.length === 0 ? (
-          <p className="text-zinc-500">No posts yet. Check back soon.</p>
-        ) : (
-          <BlogPostsGrid posts={posts} initialCategory={category} />
-        )}
+        <HomeCTA
+          title="Від статей"
+          muted="до системи"
+          text="У курсах QA Roadmap ці теми складаються в один маршрут — з практикою та проєктами для портфоліо."
+          cta="Переглянути курси"
+        />
       </main>
 
       <Footer />

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { GitHubSignInButton } from "@/components/auth/GitHubSignInButton";
 import { SignInMethods } from "@/components/auth/SignInMethods";
-import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { errorCls } from "@/components/auth/styles";
+import { AuthDivider, AuthShell, authFinePrint, authLink } from "@/components/site/AuthShell";
 
 export const metadata: Metadata = {
   title: "Вхід",
@@ -28,59 +29,54 @@ export default async function SignInPage({ searchParams }: Props) {
   const errorMessage = error ? ERROR_MESSAGES[error] : undefined;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-4">
-      <Link href="/" className="mb-12">
-        <Logo className="h-12 w-auto" />
-      </Link>
-
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
-        <h1 className="text-xl font-semibold text-white">Вхід</h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          Увійдіть, щоб перейти до свого кабінету
-        </p>
-
-        {status && (
-          <p className="mt-4 rounded-lg border border-emerald-900 bg-emerald-950/50 px-3 py-2 text-sm text-emerald-400">
-            {status}
+    <AuthShell
+      title="З поверненням."
+      muted="Увійдіть до кабінету."
+      lead="Продовжуйте навчання з того місця, де зупинились."
+      footer={
+        <>
+          <p>
+            Немає акаунту?{" "}
+            <Link href="/sign-up" className={authLink}>
+              Зареєструватися
+            </Link>
           </p>
-        )}
-        {errorMessage && (
-          <p className="mt-4 rounded-lg border border-red-900 bg-red-950/50 px-3 py-2 text-sm text-red-400">
-            {errorMessage}
+          <p className={authFinePrint}>
+            Входячи, ви погоджуєтесь з{" "}
+            <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+              умовами використання
+            </Link>{" "}
+            та{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+              політикою конфіденційності
+            </Link>
           </p>
-        )}
-
-        <div className="mt-8 space-y-3">
-          <GoogleSignInButton redirectTo="/academy" />
-          <GitHubSignInButton redirectTo="/academy" />
+        </>
+      }
+    >
+      {(status || errorMessage) && (
+        <div className="mb-6 space-y-3">
+          {status && (
+            <p role="status" className="rounded-[18px] bg-emerald-500/10 px-4 py-3 text-[14px] text-emerald-500 light:text-emerald-700">
+              {status}
+            </p>
+          )}
+          {errorMessage && (
+            <p role="alert" className={errorCls}>
+              {errorMessage}
+            </p>
+          )}
         </div>
+      )}
 
-        <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-zinc-800" />
-          <span className="text-xs text-zinc-600">або</span>
-          <div className="h-px flex-1 bg-zinc-800" />
-        </div>
-
-        <SignInMethods redirectTo="/academy" />
-
-        <p className="mt-6 text-center text-sm text-zinc-400">
-          Немає акаунту?{" "}
-          <Link href="/sign-up" className="text-white underline hover:text-zinc-300">
-            Зареєструватися
-          </Link>
-        </p>
-
-        <p className="mt-6 text-center text-xs text-zinc-600">
-          Входячи, ви погоджуєтесь з{" "}
-          <Link href="/terms" className="underline hover:text-zinc-400">
-            умовами використання
-          </Link>{" "}
-          та{" "}
-          <Link href="/privacy" className="underline hover:text-zinc-400">
-            політикою конфіденційності
-          </Link>
-        </p>
+      <div className="space-y-3">
+        <GoogleSignInButton redirectTo="/academy" />
+        <GitHubSignInButton redirectTo="/academy" />
       </div>
-    </div>
+
+      <AuthDivider />
+
+      <SignInMethods redirectTo="/academy" />
+    </AuthShell>
   );
 }

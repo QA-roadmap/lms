@@ -13,7 +13,7 @@ const FB_DOMAIN_VERIFICATION = "irrbtdixfz733r053auech9iirqclw";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
 });
 
 const geistMono = Geist_Mono({
@@ -60,11 +60,14 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){var t=localStorage.getItem('theme');if(t==='light')document.documentElement.classList.add('light');})();`,
+            __html: `(function(){var t=localStorage.getItem('theme');if(t==='light'&&location.pathname.indexOf('/academy/')===0)document.documentElement.classList.add('light');})();`,
           }}
         />
+        <noscript>
+          <style>{".reveal,.words .w,.rise-letters span,.drop-in{opacity:1!important;filter:none!important;transform:none!important}"}</style>
+        </noscript>
       </head>
-      <body className="bg-zinc-950 antialiased">
+      <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider>{children}</ThemeProvider>
         {isDraftMode && <VisualEditing />}
       </body>

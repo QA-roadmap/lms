@@ -1,64 +1,57 @@
-import Link from "next/link";
-import { BADGES, LEGEND, TIERS, type BadgeKind } from "@/lib/skills";
+import { LEGEND, TIERS } from "@/lib/skills";
+import { Reveal } from "@/components/site/primitives";
+import { SkillBadge, SkillTile } from "@/components/site/SkillTile";
 
-function SkillBadge({ kind }: { kind: BadgeKind }) {
-  const badge = BADGES[kind];
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}
-    >
-      {badge.label}
-    </span>
-  );
+/** Ukrainian plural: 1 навичка, 2–4 навички, 5+ навичок */
+function skillsWord(n: number) {
+  const d = n % 10;
+  const dd = n % 100;
+  if (d === 1 && dd !== 11) return "навичка";
+  if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return "навички";
+  return "навичок";
 }
 
+/** Full skills map: priority legend, then one soft grid per career tier */
 export function SkillsMap() {
   return (
-    <div className="space-y-12">
-      <div className="flex flex-wrap gap-x-6 gap-y-2.5 rounded-xl border border-zinc-800 bg-zinc-900/50 px-5 py-4">
-        {LEGEND.map((item) => (
-          <div key={item.badge} className="flex items-center gap-2 text-sm text-zinc-400">
-            <SkillBadge kind={item.badge} />
-            {item.hint}
-          </div>
+    <div>
+      <Reveal>
+        <ul className="flex flex-wrap gap-2">
+          {LEGEND.map((item) => (
+            <li key={item.badge} className="flex items-center gap-3 rounded-full bg-muted p-1.5 pr-5 text-[14px] text-muted-foreground">
+              <SkillBadge kind={item.badge} />
+              {item.hint}
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+
+      <div className="mt-20 flex flex-col gap-24 sm:mt-28 sm:gap-32">
+        {TIERS.map((tier, t) => (
+          <section key={tier.title} aria-labelledby={`tier-${t}`}>
+            <Reveal className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id={`tier-${t}`} className="text-[clamp(32px,3.6vw,56px)] leading-[0.98] font-medium tracking-[-0.045em]">
+                <span aria-hidden className="mr-3">
+                  {tier.emoji}
+                </span>
+                {tier.title}
+              </h2>
+              <span className="rounded-full bg-muted px-4 py-2 text-[13px] text-muted-foreground tabular-nums">
+                {tier.cards.length} {skillsWord(tier.cards.length)}
+              </span>
+            </Reveal>
+            <ul className="mt-8 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:mt-10 lg:grid-cols-4">
+              {tier.cards.map((card, i) => (
+                <li key={card.title}>
+                  <Reveal delay={(i % 4) * 0.05} y={20} className="h-full">
+                    <SkillTile skill={card} />
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
-
-      {TIERS.map((tier) => (
-        <section key={tier.title}>
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-medium uppercase tracking-wider text-zinc-500">
-            <span aria-hidden>{tier.emoji}</span>
-            {tier.title}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {tier.cards.map((card) => {
-              const className =
-                "rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-left transition-colors hover:border-zinc-700" +
-                (card.slug ? " hover:bg-zinc-800/50" : "");
-
-              const body = (
-                <>
-                  <SkillBadge kind={card.badge} />
-                  <p className="mt-3 text-sm font-semibold text-white">{card.title}</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{card.description}</p>
-                  {card.tools && <p className="mt-3 text-xs text-zinc-600">{card.tools}</p>}
-                  {card.slug && <p className="mt-3 text-xs font-medium text-blue-400">Читати гайд →</p>}
-                </>
-              );
-
-              return card.slug ? (
-                <Link key={card.title} href={`/skills/${card.slug}`} className={className}>
-                  {body}
-                </Link>
-              ) : (
-                <div key={card.title} className={className}>
-                  {body}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
     </div>
   );
 }

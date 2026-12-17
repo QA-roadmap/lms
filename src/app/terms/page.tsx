@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/marketing/Navbar";
-import { Footer } from "@/components/marketing/Footer";
+import { LegalShell } from "@/components/site/LegalShell";
 import { LEGAL_ENTITY } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -12,16 +11,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <Navbar />
-
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Умови використання
-        </h1>
-        <p className="mt-3 text-sm text-zinc-500">Остання редакція: 15 червня 2026 р.</p>
-
-        <div className="article-body mt-10">
+    <LegalShell current="terms" title="Умови" muted="використання" updated="15 червня 2026 р.">
           <h2>1. Загальні положення</h2>
           <p>
             Ці Умови використання (далі — «Умови») регулюють відносини між {LEGAL_ENTITY} (далі —
@@ -165,10 +155,6 @@ export default function TermsPage() {
             </li>
             <li>{LEGAL_ENTITY}</li>
           </ul>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+    </LegalShell>
   );
 }

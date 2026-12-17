@@ -9,6 +9,10 @@ import { PresentationViewer } from "@/components/academy/PresentationViewer";
 import { PortableTextContent } from "@/components/PortableTextContent";
 import { Lock } from "lucide-react";
 import Link from "next/link";
+import { clsx } from "clsx";
+import { Words } from "@/components/site/Words";
+import { FloatingThemeToggle } from "@/components/site/SiteHeader";
+import { ArrowIcon, SoftField, focusRing } from "@/components/site/primitives";
 
 type Props = {
   params: Promise<{ courseSlug: string; moduleId: string; lessonSlug: string }>;
@@ -53,7 +57,7 @@ export default async function LessonPage({ params }: Props) {
   const prevLesson = modLessons[currentIdx - 1] ?? null;
 
   return (
-    <div className="flex h-screen flex-col bg-zinc-950 lg:flex-row">
+    <div className="site flex h-svh flex-col bg-background lg:flex-row lg:gap-3 lg:p-3">
       <Sidebar
         courseSlug={course.slug}
         courseTitle={course.title}
@@ -62,41 +66,63 @@ export default async function LessonPage({ params }: Props) {
         hasAccess={hasAccess}
       />
 
-      <main className="flex flex-1 flex-col overflow-y-auto">
+      <main id="main" className="flex flex-1 flex-col overflow-y-auto">
         {isLocked ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-6 p-8 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-800">
-              <Lock className="h-7 w-7 text-zinc-500" />
-            </div>
-            <div>
-              <h2 className="text-xl font-semibold text-white">Платний урок</h2>
-              <p className="mt-2 text-zinc-400">
-                Отримай доступ щоб переглянути всі уроки
+          <div className="flex flex-1 p-3 lg:p-0">
+            <div className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[28px] bg-ink px-6 py-16 text-center text-white">
+              <SoftField tone="dusk" dots className="absolute inset-0 -z-10" />
+              <span className="grid size-16 place-items-center rounded-full bg-white/12 backdrop-blur-md">
+                <Lock className="size-6" strokeWidth={1.6} />
+              </span>
+              <h1 className="mt-8 max-w-[16ch] text-[clamp(34px,4.4vw,64px)] leading-[0.98] font-medium tracking-[-0.05em] text-balance">
+                Платний урок. <span className="text-white/55">Відкрий увесь курс.</span>
+              </h1>
+              <p className="mt-5 max-w-[26rem] text-[16px] leading-relaxed text-white/75">
+                Отримай доступ, щоб переглянути всі уроки «{course.title}».
               </p>
+              <Link
+                href={`/courses/${course.slug}#pricing`}
+                className={clsx(
+                  "group mt-9 inline-flex h-14 items-center gap-4 rounded-full bg-white p-1.5 pr-7 text-[15px] font-medium text-[#0d0e12] transition-[scale] duration-300 active:scale-[0.97]",
+                  focusRing,
+                )}
+              >
+                <span className="grid h-full w-[64px] place-items-center rounded-full bg-[#e6e8ec] transition-[width] duration-500 group-hover:w-[76px]">
+                  <ArrowIcon />
+                </span>
+                Відкрити всі уроки
+              </Link>
             </div>
-            <Link
-              href={`/courses/${course.slug}#pricing`}
-              className="rounded-xl bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-500 transition-colors"
-            >
-              Відкрити всі уроки
-            </Link>
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
-            <div className="mx-auto max-w-4xl">
-              <div className="mb-2 flex items-center gap-2 text-xs text-zinc-500">
-                <span>{mod.code}</span>
-                <span>·</span>
-                <span>{lesson.duration}</span>
+          <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-24 sm:px-8 sm:pt-12 lg:px-10">
+            <div className="mx-auto max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex h-7 items-center rounded-full bg-muted px-3 text-[12px] font-medium">{mod.code}</span>
+                {lesson.duration && (
+                  <span className="inline-flex h-7 items-center rounded-full bg-muted px-3 text-[12px] text-muted-foreground">
+                    {lesson.duration}
+                  </span>
+                )}
+                {isCompleted && (
+                  <span className="inline-flex h-7 items-center rounded-full bg-accent px-3 text-[12px] font-medium text-accent-foreground">
+                    Пройдено
+                  </span>
+                )}
               </div>
-              <h1 className="text-2xl font-bold text-white">{lesson.title}</h1>
+              <Words
+                as="h1"
+                text={lesson.title}
+                className="mt-5 text-[clamp(32px,4vw,60px)] leading-[1] font-medium tracking-[-0.05em] text-balance"
+              />
             </div>
 
             {lesson.videoUrl ? (
               <>
-                <div className="mt-6 aspect-video overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+                <div className="mt-8 aspect-video overflow-hidden rounded-[24px] bg-ink sm:rounded-[32px]">
                   <iframe
                     src={lesson.videoUrl}
+                    title={lesson.title}
                     className="h-full w-full"
                     allowFullScreen
                   />
@@ -106,9 +132,13 @@ export default async function LessonPage({ params }: Props) {
                     href={lesson.presentationUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-colors"
+                    className={clsx(
+                      "mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-muted px-5 text-[14px] font-medium transition-colors hover:bg-foreground/10",
+                      focusRing,
+                    )}
                   >
-                    📄 Переглянути презентацію
+                    Переглянути презентацію
+                    <ArrowIcon direction="up-right" className="size-3.5" />
                   </a>
                 )}
               </>
@@ -116,8 +146,8 @@ export default async function LessonPage({ params }: Props) {
               <PresentationViewer url={lesson.presentationUrl} />
             ) : null}
 
-            <div className="mx-auto max-w-4xl">
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mx-auto max-w-3xl">
+              <div className="mt-8 flex flex-col gap-3 rounded-[28px] bg-muted p-2 sm:flex-row sm:items-center sm:justify-between">
                 {session?.user?.id ? (
                   <MarkCompleteButton
                     courseSlug={course.slug}
@@ -128,34 +158,45 @@ export default async function LessonPage({ params }: Props) {
                 ) : (
                   <Link
                     href="/sign-in"
-                    className="text-sm text-zinc-500 hover:text-white transition-colors"
+                    className={clsx(
+                      "inline-flex h-12 items-center justify-center rounded-full px-5 text-[14px] text-muted-foreground transition-colors hover:text-foreground",
+                      focusRing,
+                    )}
                   >
                     Увійти, щоб відстежувати прогрес
                   </Link>
                 )}
 
-                <div className="flex gap-3">
+                <div className="flex gap-2">
                   {prevLesson && (
                     <Link
                       href={`/academy/${course.slug}/${moduleId}/${prevLesson.slug}`}
-                      className="flex-1 rounded-lg border border-zinc-700 px-4 py-2 text-center text-sm text-zinc-400 hover:text-white transition-colors sm:flex-none"
+                      className={clsx(
+                        "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-background px-5 text-[14px] font-medium transition-colors hover:bg-foreground/10 sm:flex-none",
+                        focusRing,
+                      )}
                     >
-                      ← Попередній
+                      <ArrowIcon direction="left" className="size-3.5" />
+                      Попередній
                     </Link>
                   )}
                   {nextLesson && (hasAccess || nextLesson.isFree) && (
                     <Link
                       href={`/academy/${course.slug}/${moduleId}/${nextLesson.slug}`}
-                      className="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-blue-500 transition-colors sm:flex-none"
+                      className={clsx(
+                        "inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-6 text-[14px] font-medium text-background transition-opacity hover:opacity-85 sm:flex-none",
+                        focusRing,
+                      )}
                     >
-                      Наступний →
+                      Наступний
+                      <ArrowIcon className="size-3.5" />
                     </Link>
                   )}
                 </div>
               </div>
 
               {lesson.content && (
-                <div className="mt-10">
+                <div className="article-body prose-site mt-12">
                   <PortableTextContent content={lesson.content as import("@portabletext/types").TypedObject[]} />
                 </div>
               )}
@@ -163,6 +204,7 @@ export default async function LessonPage({ params }: Props) {
           </div>
         )}
       </main>
+      <FloatingThemeToggle />
     </div>
   );
 }

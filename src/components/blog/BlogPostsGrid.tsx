@@ -3,28 +3,16 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock } from "lucide-react";
 import { clsx } from "clsx";
 import { formatDate, estimateReadingTime } from "@/lib/blog";
 import type { SanityPost } from "@/types/sanity";
+import { ArrowIcon, ease, focusRing, Pill, Reveal, roundButton, SoftField, toneAt } from "@/components/site/primitives";
 
 const ALL = "Усі";
 
-const CATEGORY_ORDER = [
-  "AI & Automation",
-  "Інструменти",
-  "Методологія",
-  "Кар'єра",
-  "Основи",
-];
+const CATEGORY_ORDER = ["AI & Automation", "Інструменти", "Методологія", "Кар'єра", "Основи"];
 
-export function BlogPostsGrid({
-  posts,
-  initialCategory,
-}: {
-  posts: SanityPost[];
-  initialCategory?: string;
-}) {
+export function BlogPostsGrid({ posts, initialCategory }: { posts: SanityPost[]; initialCategory?: string }) {
   const categories = useMemo(() => {
     const present = new Set(posts.map((p) => p.category));
     const known = CATEGORY_ORDER.filter((c) => present.has(c));
@@ -33,99 +21,106 @@ export function BlogPostsGrid({
   }, [posts]);
 
   const [active, setActive] = useState(() =>
-    initialCategory && categories.includes(initialCategory) ? initialCategory : ALL
+    initialCategory && categories.includes(initialCategory) ? initialCategory : ALL,
   );
 
   const filtered = active === ALL ? posts : posts.filter((p) => p.category === active);
 
   return (
     <>
-      <div className="mb-10 flex flex-wrap gap-2">
-        {categories.map((category) => {
-          const count =
-            category === ALL
-              ? posts.length
-              : posts.filter((p) => p.category === category).length;
-          const isActive = active === category;
-
-          return (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActive(category)}
-              className={clsx(
-                "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                isActive
-                  ? "border-blue-500 bg-blue-500/10 text-blue-400"
-                  : "border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-              )}
-            >
-              {category}{" "}
-              <span className={isActive ? "text-blue-400/60" : "text-zinc-600"}>
-                ({count})
-              </span>
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Категорії" className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        <div className="inline-flex rounded-full bg-muted p-1.5">
+          {categories.map((category) => {
+            const count = category === ALL ? posts.length : posts.filter((p) => p.category === category).length;
+            const isActive = active === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive(category)}
+                className={clsx(
+                  "relative h-11 shrink-0 rounded-full px-5 text-[14px] font-medium whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {isActive && <span className="absolute inset-0 rounded-full bg-background shadow-[0_6px_18px_-12px_rgb(0_0_0/0.35)]" />}
+                <span className="relative">
+                  {category}
+                  <span className="ml-2 text-muted-foreground tabular-nums">{count}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-zinc-500">No posts yet. Check back soon.</p>
+        <p className="mt-12 text-muted-foreground">Статей поки немає — зазирни трохи згодом.</p>
       ) : (
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 transition-colors hover:border-zinc-700"
-            >
-              {post.coverImage && (
-                <div className="relative aspect-video overflow-hidden">
-                  <Image
-                    src={post.coverImage.url}
-                    alt={post.title}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                </div>
-              )}
-
-              <div className="flex flex-1 flex-col p-5">
-                <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-xs font-medium text-zinc-300">
-                    {post.category}
-                  </span>
-                  {post.tags.slice(0, 2).map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-xs font-medium text-blue-400"
+        <ul key={active} className="mt-10 grid gap-x-3 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+          {filtered.map((post, i) => {
+            const featured = i === 0 && filtered.length > 2;
+            return (
+              <li key={post.slug} className={clsx(featured && "sm:col-span-2")}>
+                <Reveal delay={Math.min(i % 3, 2) * 0.06} y={24} className="h-full">
+                  <Link href={`/blog/${post.slug}`} className={clsx("group relative flex h-full flex-col rounded-[30px]", focusRing)}>
+                    <div
+                      className={clsx(
+                        "notch relative overflow-hidden rounded-[30px] bg-ink",
+                        featured ? "aspect-[16/10] sm:aspect-[21/10]" : "aspect-[16/10]",
+                      )}
                     >
-                      {tag}
+                      {post.coverImage ? (
+                        <Image
+                          src={post.coverImage.url}
+                          alt=""
+                          fill
+                          className={clsx("object-cover transition-transform duration-[1.2s] group-hover:scale-105", ease)}
+                          sizes={featured ? "(max-width: 640px) 100vw, 66vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
+                        />
+                      ) : (
+                        <SoftField tone={toneAt(i)} dots className={clsx("absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-110", ease)} />
+                      )}
+                      <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(8_9_12/0.55),transparent_55%)]" />
+                      <Pill tone="glass" className="absolute bottom-4 left-4">
+                        {post.category}
+                      </Pill>
+                    </div>
+                    <span aria-hidden className={clsx(roundButton, "absolute top-0 right-0 group-hover:-rotate-45")}>
+                      <ArrowIcon />
                     </span>
-                  ))}
-                </div>
-
-                <h2 className="text-base font-semibold leading-snug text-white group-hover:text-blue-400 transition-colors">
-                  {post.title}
-                </h2>
-
-                <p className="mt-2 flex-1 text-sm leading-6 text-zinc-400 line-clamp-3">
-                  {post.excerpt}
-                </p>
-
-                <div className="mt-4 flex items-center gap-3 text-xs text-zinc-600">
-                  <span>{formatDate(post.publishedAt)}</span>
-                  <span>·</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    {estimateReadingTime(post.body)}
-                  </span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+                    <div className="flex flex-1 flex-col px-1 pt-5">
+                      <h2
+                        className={clsx(
+                          "font-medium text-balance",
+                          featured
+                            ? "text-[clamp(24px,2.4vw,34px)] leading-[1.05] tracking-[-0.04em]"
+                            : "text-[20px] leading-[1.15] tracking-[-0.025em]",
+                        )}
+                      >
+                        {post.title}
+                      </h2>
+                      {post.excerpt && (
+                        <p className="mt-2 line-clamp-3 max-w-[40rem] flex-1 text-[14.5px] leading-relaxed text-muted-foreground">{post.excerpt}</p>
+                      )}
+                      <p className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+                        <span>{formatDate(post.publishedAt)}</span>
+                        <span aria-hidden>·</span>
+                        <span>{estimateReadingTime(post.body)}</span>
+                        {post.tags.slice(0, 2).map((tag) => (
+                          <span key={tag} className="rounded-full bg-muted px-2.5 py-0.5 text-[12px] text-foreground/80">
+                            {tag}
+                          </span>
+                        ))}
+                      </p>
+                    </div>
+                  </Link>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </>
   );

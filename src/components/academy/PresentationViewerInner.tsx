@@ -54,13 +54,13 @@ export function PresentationViewer({ url }: Props) {
 
   if (error) {
     return (
-      <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center">
-        <p className="text-sm text-zinc-400">Не вдалося показати презентацію.</p>
+      <div className="mt-8 flex flex-col items-center gap-4 rounded-[28px] bg-muted p-10 text-center">
+        <p className="text-[15px] text-muted-foreground">Не вдалося показати презентацію.</p>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300 transition-colors"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-medium text-background transition-opacity hover:opacity-85"
         >
           <ExternalLink className="h-4 w-4" />
           Відкрити в новій вкладці
@@ -70,10 +70,10 @@ export function PresentationViewer({ url }: Props) {
   }
 
   return (
-    <div className="mt-6 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+    <div className="mt-8 overflow-hidden rounded-[24px] bg-muted p-2 sm:rounded-[32px]">
       <div
         ref={containerRef}
-        className="flex justify-center bg-zinc-950 touch-pan-y"
+        className="flex touch-pan-y justify-center overflow-hidden rounded-[18px] bg-ink sm:rounded-[26px]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -82,7 +82,7 @@ export function PresentationViewer({ url }: Props) {
           onLoadSuccess={({ numPages }) => setNumPages(numPages)}
           onLoadError={() => setError(true)}
           loading={
-            <div className="flex aspect-video w-full items-center justify-center text-sm text-zinc-500">
+            <div className="flex aspect-video w-full items-center justify-center text-[14px] text-white/60">
               Завантаження презентації…
             </div>
           }
@@ -97,18 +97,18 @@ export function PresentationViewer({ url }: Props) {
         </Document>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-zinc-800 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 px-1 pt-2">
         <button
           type="button"
           onClick={() => goToPage(pageNumber - 1)}
           disabled={pageNumber <= 1}
           aria-label="Попередній слайд"
-          className="flex items-center justify-center rounded-lg border border-zinc-700 p-2 text-zinc-300 hover:border-zinc-500 hover:text-white transition-colors disabled:opacity-30 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300"
+          className="grid size-11 place-items-center rounded-full bg-background text-foreground transition-[background-color,opacity] hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-background disabled:hover:text-foreground"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
-        <span className="text-sm text-zinc-400">
+        <span className="text-[14px] font-medium text-muted-foreground tabular-nums">
           {numPages ? `${pageNumber} / ${numPages}` : "…"}
         </span>
 
@@ -117,7 +117,7 @@ export function PresentationViewer({ url }: Props) {
           onClick={() => goToPage(pageNumber + 1)}
           disabled={pageNumber >= numPages}
           aria-label="Наступний слайд"
-          className="flex items-center justify-center rounded-lg border border-zinc-700 p-2 text-zinc-300 hover:border-zinc-500 hover:text-white transition-colors disabled:opacity-30 disabled:hover:border-zinc-700 disabled:hover:text-zinc-300"
+          className="grid size-11 place-items-center rounded-full bg-background text-foreground transition-[background-color,opacity] hover:bg-foreground hover:text-background disabled:opacity-30 disabled:hover:bg-background disabled:hover:text-foreground"
         >
           <ChevronRight className="h-5 w-5" />
         </button>

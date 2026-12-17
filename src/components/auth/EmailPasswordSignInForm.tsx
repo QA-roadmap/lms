@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { credentialsSignIn } from "@/lib/auth-actions";
 import { ResendVerificationButton } from "@/components/auth/ResendVerificationButton";
+import { errorCls, inputCls, primaryBtnCls } from "@/components/auth/styles";
 
 type Props = {
   redirectTo: string;
@@ -21,7 +22,7 @@ export function EmailPasswordSignInForm({ redirectTo }: Props) {
         required
         placeholder="Email"
         autoComplete="email"
-        className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+        className={inputCls}
       />
       <input
         type="password"
@@ -29,16 +30,16 @@ export function EmailPasswordSignInForm({ redirectTo }: Props) {
         required
         placeholder="Пароль"
         autoComplete="current-password"
-        className="w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none"
+        className={inputCls}
       />
       <div className="text-right">
-        <Link href="/forgot-password" className="text-xs text-zinc-400 underline hover:text-zinc-300">
+        <Link href="/forgot-password" className="text-[13px] text-muted-foreground underline underline-offset-4 hover:text-foreground">
           Забули пароль?
         </Link>
       </div>
       {state && "error" in state && (
         <div className="space-y-2">
-          <p className="text-sm text-red-400">{state.error}</p>
+          <p className={errorCls}>{state.error}</p>
           {state.unverifiedEmail && (
             <ResendVerificationButton email={state.unverifiedEmail} redirectTo={redirectTo} />
           )}
@@ -47,7 +48,7 @@ export function EmailPasswordSignInForm({ redirectTo }: Props) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-xl bg-white py-3 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200 disabled:opacity-60"
+        className={primaryBtnCls}
       >
         {isPending ? "Вхід..." : "Увійти"}
       </button>

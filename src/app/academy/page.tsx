@@ -5,7 +5,13 @@ import { getCourses } from "@/lib/sanity";
 import { courseLessonCount } from "@/lib/courses";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Play } from "lucide-react";
+import { clsx } from "clsx";
+import { Navbar } from "@/components/marketing/Navbar";
+import { Footer } from "@/components/marketing/Footer";
+import { Words } from "@/components/site/Words";
+import { Reveal } from "@/components/site/Reveal";
+import { ArrowButton, ArrowIcon, Pill, SoftField, container, focusRing, lead, roundButton, toneAt } from "@/components/site/primitives";
+import { ProgressBar, lessonsWord } from "@/components/academy/ui";
 import type { SanityCourse } from "@/types/sanity";
 
 function getInitials(name?: string | null, email?: string | null): string {
@@ -65,107 +71,183 @@ export default async function AcademyPage() {
     .sort((a, b) => (b.lastCompletedAt?.getTime() ?? 0) - (a.lastCompletedAt?.getTime() ?? 0))[0];
   const nextLesson = continueCourse?.nextLesson;
 
+  const firstName = session.user.name?.split(" ")[0];
+  const totalCompleted = courseProgress.reduce((sum, cp) => sum + cp.completedCount, 0);
+
   return (
-    <div className="min-h-screen bg-zinc-950 px-4 py-12">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-10 flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            {session.user.image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- avatar host varies by OAuth provider, not in next/image remotePatterns
-              <img
-                src={session.user.image}
-                alt=""
-                referrerPolicy="no-referrer"
-                className="h-12 w-12 rounded-full object-cover ring-2 ring-zinc-800"
-              />
-            ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-lg font-semibold text-white">
-                {getInitials(session.user.name, session.user.email)}
-              </div>
-            )}
+    <div className="site min-h-screen bg-background">
+      <Navbar />
+
+      <main id="main">
+        {/* Greeting */}
+        <section className={clsx(container, "pt-[clamp(40px,6vw,88px)] pb-10")}>
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-white">
-                Вітаємо, {session.user.name?.split(" ")[0]}
-              </h1>
-              <p className="mt-1 text-zinc-500">Твої курси</p>
-            </div>
-          </div>
-          <Link
-            href="/courses"
-            className="shrink-0 rounded-lg border border-zinc-700 px-4 py-2 text-sm text-zinc-400 hover:border-zinc-500 hover:text-white transition-colors"
-          >
-            Переглянути каталог
-          </Link>
-        </div>
-
-        {continueCourse && nextLesson && (
-          <Link
-            href={`/academy/${continueCourse.course.slug}/${nextLesson.moduleId}/${nextLesson.slug}`}
-            className="group mb-8 flex items-center justify-between gap-6 rounded-2xl border border-blue-500/30 bg-blue-500/10 px-6 py-5 transition-colors hover:bg-blue-500/15"
-          >
-            <div className="flex min-w-0 items-center gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600">
-                <Play className="h-4 w-4 text-white" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-blue-400">
-                  Продовжити навчання
-                </p>
-                <p className="mt-0.5 truncate font-semibold text-white">
-                  {continueCourse.course.title} · {nextLesson.title}
-                </p>
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-blue-400 transition-transform group-hover:translate-x-1" />
-          </Link>
-        )}
-
-        {purchasedCourses.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 px-8 py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-800">
-              <BookOpen className="h-6 w-6 text-zinc-500" />
-            </div>
-            <h2 className="mt-4 text-lg font-semibold text-white">Ще немає придбаних курсів</h2>
-            <p className="mt-2 text-sm text-zinc-500">
-              Обери курс у каталозі та отримай довічний доступ
-            </p>
-            <Link
-              href="/courses"
-              className="mt-6 rounded-xl bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-500 transition-colors"
-            >
-              Переглянути курси
-            </Link>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {courseProgress.map(({ course, completedCount, totalLessons, progressPct }) => {
-              return (
-                <Link
-                  key={course._id}
-                  href={`/academy/${course.slug}`}
-                  className="group block overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-5 transition-colors hover:bg-zinc-800/50"
-                >
-                  <div className="flex items-center justify-between gap-6">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-white">{course.title}</p>
-                      <p className="mt-1 text-sm text-zinc-500">
-                        {completedCount} з {totalLessons} уроків завершено
-                      </p>
-                      <div className="mt-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-zinc-800">
-                        <div
-                          className="h-full rounded-full bg-blue-600 transition-all"
-                          style={{ width: `${progressPct}%` }}
-                        />
-                      </div>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-zinc-600 transition-colors group-hover:text-blue-400" />
+              <Reveal y={14} blur={6}>
+                {session.user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- avatar host varies by OAuth provider, not in next/image remotePatterns
+                  <img
+                    src={session.user.image}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="size-16 rounded-full object-cover ring-4 ring-muted"
+                  />
+                ) : (
+                  <div className="grid size-16 place-items-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#6b8cff,#2442f5_55%,#e1692b_130%)] text-[22px] font-medium text-white">
+                    {getInitials(session.user.name, session.user.email)}
                   </div>
-                </Link>
-              );
-            })}
+                )}
+              </Reveal>
+              <Words
+                as="h1"
+                text={firstName ? `Вітаємо, ${firstName}.` : "Вітаємо."}
+                muted="Твій кабінет."
+                className="mt-8 max-w-[14ch] text-[clamp(44px,6.4vw,104px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance"
+              />
+            </div>
+
+            {purchasedCourses.length > 0 && (
+              <Reveal delay={0.15} className="flex gap-3">
+                <div className="grid size-[132px] place-items-center rounded-full bg-muted text-center">
+                  <div>
+                    <p className="text-[38px] leading-none font-medium tracking-[-0.05em]">{purchasedCourses.length}</p>
+                    <p className="mt-1.5 text-[13px] text-muted-foreground">
+                      {purchasedCourses.length === 1 ? "курс" : purchasedCourses.length < 5 ? "курси" : "курсів"}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid size-[132px] place-items-center rounded-full bg-muted text-center">
+                  <div>
+                    <p className="text-[38px] leading-none font-medium tracking-[-0.05em]">{totalCompleted}</p>
+                    <p className="mx-auto mt-1.5 max-w-[6rem] text-[13px] leading-snug text-muted-foreground">
+                      {lessonsWord(totalCompleted)} пройдено
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            )}
           </div>
+        </section>
+
+        {/* Continue learning */}
+        {continueCourse && nextLesson && (
+          <section className={container}>
+            <Reveal y={20}>
+              <Link
+                href={`/academy/${continueCourse.course.slug}/${nextLesson.moduleId}/${nextLesson.slug}`}
+                className={clsx(
+                  "group relative isolate flex min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-[32px] bg-ink p-7 text-white sm:rounded-[44px] sm:p-10 lg:p-12",
+                  focusRing,
+                )}
+              >
+                <SoftField tone="dusk" dots className="absolute inset-0 -z-10 transition-transform duration-[1.2s] group-hover:scale-105" />
+                <div className="flex items-start justify-between gap-6">
+                  <Pill tone="glass">Продовжити навчання</Pill>
+                  <span className="text-[14px] text-white/70">{continueCourse.progressPct}% курсу</span>
+                </div>
+                <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="min-w-0 max-w-[44rem]">
+                    <p className="text-[15px] text-white/65">{continueCourse.course.title}</p>
+                    <p className="mt-2 text-[clamp(28px,3.4vw,48px)] leading-[1.02] font-medium tracking-[-0.04em] text-balance">
+                      {nextLesson.title}
+                    </p>
+                    <ProgressBar value={continueCourse.progressPct} tone="inverse" className="mt-6 max-w-[22rem]" />
+                  </div>
+                  <span className="grid size-16 shrink-0 place-items-center rounded-full bg-white text-[#0d0e12] transition-transform duration-500 group-hover:-rotate-45">
+                    <ArrowIcon />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          </section>
         )}
-      </div>
+
+        {/* Courses */}
+        <section className={clsx(container, "pt-20 pb-8 sm:pt-28")}>
+          {purchasedCourses.length === 0 ? (
+            <Reveal>
+              <div className="relative isolate overflow-hidden rounded-[32px] bg-muted px-7 py-14 sm:rounded-[44px] sm:px-12 sm:py-20">
+                <SoftField tone="sea" className="absolute inset-0 -z-10 opacity-70" />
+                <Words
+                  as="h2"
+                  text="Ще немає курсів."
+                  muted="Час обрати перший."
+                  className="max-w-[14ch] text-[clamp(36px,4.6vw,72px)] leading-[0.98] font-medium tracking-[-0.05em] text-balance"
+                />
+                <p className={clsx(lead, "mt-6 max-w-[28rem] text-foreground/80")}>
+                  Обери курс у каталозі й отримай довічний доступ. Перші уроки відкриті безкоштовно.
+                </p>
+                <div className="mt-9">
+                  <ArrowButton href="/courses">Переглянути курси</ArrowButton>
+                </div>
+              </div>
+            </Reveal>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <Words
+                  as="h2"
+                  text="Мої курси."
+                  muted="Усе в одному місці."
+                  className="text-[clamp(36px,4.6vw,72px)] leading-[0.98] font-medium tracking-[-0.05em] text-balance"
+                />
+                <Link
+                  href="/courses"
+                  className={clsx(
+                    "inline-flex h-12 items-center gap-3 rounded-full bg-muted px-6 text-[15px] font-medium transition-colors hover:bg-foreground/10",
+                    focusRing,
+                  )}
+                >
+                  Каталог курсів
+                  <ArrowIcon className="size-4" />
+                </Link>
+              </div>
+
+              <ul className="mt-12 grid gap-3 md:grid-cols-2">
+                {courseProgress.map(({ course, completedCount, totalLessons, progressPct }, i) => (
+                  <li key={course._id}>
+                    <Reveal delay={0.06 * i} className="h-full">
+                      <Link
+                        href={`/academy/${course.slug}`}
+                        className={clsx(
+                          "group flex h-full flex-col gap-10 rounded-[32px] bg-muted p-3 transition-colors",
+                          focusRing,
+                        )}
+                      >
+                        <div className="relative isolate h-[168px] overflow-hidden rounded-[24px] bg-ink">
+                          <SoftField tone={toneAt(i)} dots className="absolute inset-0 -z-10 transition-transform duration-[1.2s] group-hover:scale-110" />
+                          <div className="flex h-full items-end justify-between p-5 text-white">
+                            <Pill tone="glass">
+                              {progressPct === 100 ? "Пройдено" : progressPct > 0 ? "В процесі" : "Новий"}
+                            </Pill>
+                            <span className="text-[44px] leading-none font-medium tracking-[-0.05em]">{progressPct}%</span>
+                          </div>
+                        </div>
+                        <div className="flex items-end justify-between gap-6 px-4 pb-4">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[clamp(22px,2vw,28px)] leading-[1.08] font-medium tracking-[-0.035em] text-balance">
+                              {course.title}
+                            </p>
+                            <p className="mt-2 text-[14px] text-muted-foreground">
+                              {completedCount} з {totalLessons} {lessonsWord(totalLessons)} завершено
+                            </p>
+                            <ProgressBar value={progressPct} className="mt-4 max-w-[20rem]" />
+                          </div>
+                          <span className={clsx(roundButton, "group-hover:-rotate-45")} aria-hidden>
+                            <ArrowIcon />
+                          </span>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }

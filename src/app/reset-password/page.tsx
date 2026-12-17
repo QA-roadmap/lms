@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
+import { errorCls, textLinkCls } from "@/components/auth/styles";
+import { AuthShell, authLink } from "@/components/site/AuthShell";
 
 export const metadata: Metadata = {
   title: "Новий пароль",
@@ -12,32 +13,32 @@ type Props = { searchParams: Promise<{ email?: string; token?: string }> };
 
 export default async function ResetPasswordPage({ searchParams }: Props) {
   const { email, token } = await searchParams;
+  const valid = Boolean(email && token);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-4">
-      <Link href="/" className="mb-12">
-        <Logo className="h-12 w-auto" />
-      </Link>
-
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-900 p-8">
-        <h1 className="text-xl font-semibold text-white">Новий пароль</h1>
-
-        {email && token ? (
-          <>
-            <p className="mt-2 text-sm text-zinc-400">Встановіть новий пароль для {email}</p>
-            <div className="mt-8">
-              <ResetPasswordForm email={email} token={token} />
-            </div>
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-red-400">
-            Посилання недійсне.{" "}
-            <Link href="/forgot-password" className="underline hover:text-red-300">
-              Запросити нове
-            </Link>
-          </p>
-        )}
-      </div>
-    </div>
+    <AuthShell
+      title="Новий пароль."
+      muted={valid ? "Майже готово." : undefined}
+      lead={valid ? <>Встановіть новий пароль для {email}</> : undefined}
+      tone="sea"
+      footer={
+        <p>
+          <Link href="/sign-in" className={authLink}>
+            Повернутись до входу
+          </Link>
+        </p>
+      }
+    >
+      {valid ? (
+        <ResetPasswordForm email={email!} token={token!} />
+      ) : (
+        <p role="alert" className={errorCls}>
+          Посилання недійсне.{" "}
+          <Link href="/forgot-password" className={textLinkCls}>
+            Запросити нове
+          </Link>
+        </p>
+      )}
+    </AuthShell>
   );
 }

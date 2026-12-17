@@ -9,7 +9,10 @@ import { clsx } from "clsx";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
+import { HomeCTA } from "@/components/marketing/HomeSections";
+import { ArrowIcon, container, focusRing, Pill, Reveal, SoftField } from "@/components/site/primitives";
+import { Words } from "@/components/site/Words";
 import type { Metadata } from "next";
 import { SITE_NAME, articleSchema } from "@/lib/seo";
 
@@ -58,7 +61,7 @@ export default async function BlogPostPage({ params }: Props) {
   const hasAccess = !!session?.user;
 
   return (
-    <div className="min-h-screen bg-zinc-950">
+    <div className="site min-h-screen bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -74,88 +77,93 @@ export default async function BlogPostPage({ params }: Props) {
         }}
       />
 
-      <Navbar />
+      <Navbar overlay />
 
-      <main className="mx-auto max-w-3xl px-4 py-12">
-        <Link
-          href="/blog"
-          className="mb-8 flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Назад до QA Journal
-        </Link>
+      <main>
+        <header className={clsx(container, "pt-[118px] lg:pt-[130px]")}>
+          <div className="mx-auto max-w-[860px]">
+            <Reveal y={0} x={-16} amount={0} className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/blog"
+                className={clsx(
+                  "inline-flex h-9 items-center gap-2 rounded-full bg-muted px-3.5 text-[13px] font-medium transition-colors hover:bg-muted/70",
+                  focusRing,
+                )}
+              >
+                <ArrowIcon direction="left" className="size-3.5" />
+                QA Journal
+              </Link>
+              <Link
+                href={`/blog?category=${encodeURIComponent(post.category)}`}
+                className={clsx("rounded-full bg-foreground px-3 py-1 text-[12px] font-medium text-background", focusRing)}
+              >
+                {post.category}
+              </Link>
+              {post.tags.map((tag) => (
+                <Pill key={tag}>{tag}</Pill>
+              ))}
+            </Reveal>
 
-        <div className="mb-4 flex flex-wrap gap-2">
-          <Link
-            href={`/blog?category=${encodeURIComponent(post.category)}`}
-            className="rounded-full bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-700"
-          >
-            {post.category}
-          </Link>
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-400"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        <h1 className="text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
-          {post.title}
-        </h1>
-        <p className="mt-3 text-lg text-zinc-400">{post.excerpt}</p>
-
-        <div className="mt-4 flex items-center gap-3 text-sm text-zinc-500">
-          <span>{formatDate(post.publishedAt)}</span>
-          <span>·</span>
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-4 w-4" />
-            {estimateReadingTime(post.body)}
-          </span>
-        </div>
-
-        {post.coverImage && (
-          <div className="relative mt-8 aspect-video overflow-hidden rounded-2xl">
-            <Image
-              src={post.coverImage.url}
-              alt={post.title}
-              fill
-              className="object-cover"
-              priority
-              sizes="(max-width: 768px) 100vw, 768px"
-            />
-          </div>
-        )}
-
-        <div className="relative">
-          <div
-            className={clsx(
-              "article-body mt-10",
-              !hasAccess && "article-fade max-h-[520px] overflow-hidden"
+            <Words as="h1" text={post.title} className="mt-8 text-[clamp(38px,4.8vw,72px)] leading-[1] font-medium tracking-[-0.05em] text-balance" />
+            {post.excerpt && (
+              <Reveal delay={0.15} amount={0}>
+                <p className="mt-6 max-w-[40rem] text-[clamp(17px,1.4vw,20px)] leading-[1.5] text-muted-foreground">{post.excerpt}</p>
+              </Reveal>
             )}
-          >
-            <PortableTextContent content={(post.body ?? []) as import("@portabletext/types").TypedObject[]} />
+            <Reveal delay={0.22} amount={0} className="mt-6 flex items-center gap-2 text-[13px] text-muted-foreground">
+              <span className="rounded-full bg-muted px-3 py-1">{formatDate(post.publishedAt)}</span>
+              <span className="rounded-full bg-muted px-3 py-1">{estimateReadingTime(post.body)}</span>
+            </Reveal>
           </div>
 
-          {!hasAccess && (
-            <div className="relative z-10 -mt-24 mx-auto flex max-w-lg flex-col items-center gap-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center shadow-xl shadow-black/30">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/10">
-                <Lock className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <h2 className="text-xl font-semibold text-white">
-                  Продовжити читання
-                </h2>
-                <p className="mt-2 text-sm text-zinc-400">
-                  Увійдіть, щоб відкрити статтю повністю — безкоштовно і без реклами
-                </p>
-              </div>
-              <GoogleSignInButton redirectTo={`/blog/${slug}`} />
+          <Reveal delay={0.25} amount={0} className="mx-auto mt-12 max-w-[1180px]">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-[32px] bg-ink sm:rounded-[44px]">
+              {post.coverImage ? (
+                <Image src={post.coverImage.url} alt={post.title} fill className="object-cover" priority sizes="(max-width: 1240px) 100vw, 1180px" />
+              ) : (
+                <SoftField tone="dusk" dots className="absolute inset-0" />
+              )}
             </div>
-          )}
+          </Reveal>
+        </header>
+
+        <div className={clsx(container, "relative")}>
+          <div className="mx-auto max-w-[720px]">
+            <div
+              className={clsx(
+                "article-body prose-site mt-14",
+                !hasAccess && "article-fade max-h-[520px] overflow-hidden",
+              )}
+            >
+              <PortableTextContent content={(post.body ?? []) as import("@portabletext/types").TypedObject[]} />
+            </div>
+
+            {!hasAccess && (
+              <div className="relative z-10 mx-auto -mt-24 flex max-w-lg flex-col items-center gap-5 rounded-[32px] bg-muted p-8 text-center shadow-[0_30px_60px_-40px_rgb(0_0_0/0.5)] sm:p-10">
+                <span className="grid size-14 place-items-center rounded-full bg-foreground text-background">
+                  <Lock className="size-5" strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h2 className="text-[24px] font-medium tracking-[-0.03em]">Продовжити читання</h2>
+                  <p className="mt-2 text-[14.5px] text-muted-foreground">
+                    Увійди, щоб відкрити статтю повністю — безкоштовно і без реклами.
+                  </p>
+                </div>
+                <GoogleSignInButton
+                  redirectTo={`/blog/${slug}`}
+                  className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-foreground px-7 text-[15px] font-medium text-background transition-opacity hover:opacity-85"
+                />
+              </div>
+            )}
+          </div>
         </div>
+
+        <HomeCTA
+          title="Хочеш більше"
+          muted="практики?"
+          text="Курси QA Roadmap перетворюють теорію зі статей на навички — з завданнями й проєктами для портфоліо."
+          cta="Переглянути курси"
+        />
       </main>
 
       <Footer />

@@ -7,7 +7,7 @@ const PresentationViewerInner = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mt-6 flex aspect-video w-full items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900 text-sm text-zinc-500">
+      <div className="mt-8 flex aspect-video w-full items-center justify-center rounded-[24px] bg-muted text-[14px] text-muted-foreground sm:rounded-[32px]">
         Завантаження презентації…
       </div>
     ),

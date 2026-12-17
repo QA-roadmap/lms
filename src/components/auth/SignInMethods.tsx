@@ -13,14 +13,15 @@ export function SignInMethods({ redirectTo }: Props) {
 
   return (
     <div>
-      <div className="mb-4 flex gap-2 text-xs">
+      <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-[14px] font-medium">
         <button
           type="button"
           onClick={() => setMethod("password")}
+          aria-pressed={method === "password"}
           className={
             method === "password"
-              ? "rounded-full bg-zinc-800 px-3 py-1 text-white"
-              : "rounded-full px-3 py-1 text-zinc-500 hover:text-zinc-300"
+              ? "h-11 rounded-full bg-background text-foreground shadow-sm transition-colors"
+              : "h-11 rounded-full text-muted-foreground transition-colors hover:text-foreground"
           }
         >
           Пароль
@@ -28,10 +29,11 @@ export function SignInMethods({ redirectTo }: Props) {
         <button
           type="button"
           onClick={() => setMethod("magic-link")}
+          aria-pressed={method === "magic-link"}
           className={
             method === "magic-link"
-              ? "rounded-full bg-zinc-800 px-3 py-1 text-white"
-              : "rounded-full px-3 py-1 text-zinc-500 hover:text-zinc-300"
+              ? "h-11 rounded-full bg-background text-foreground shadow-sm transition-colors"
+              : "h-11 rounded-full text-muted-foreground transition-colors hover:text-foreground"
           }
         >
           Посилання на email
