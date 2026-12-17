@@ -318,6 +318,11 @@ html.light .soft-field[data-tone="hero"]::after {
     --ny: 22px;
     --nr: 29px;
   }
+  /* phones: no bite at all (blog rows, where the button is hidden) */
+  .notch-off-sm {
+    -webkit-mask: none;
+    mask: none;
+  }
 }
 
 /* ─── Phones: keep the motion, drop the expensive parts ────────────────
